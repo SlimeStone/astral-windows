@@ -1,0 +1,27 @@
+[config]
+
+[templates.kitty]
+input_path  = "~/.config/matugen/templates/kitty.conf"
+output_path = "~/.config/kitty/colors.conf"
+
+[templates.terminal]
+input_path  = "~/.config/matugen/templates/windows-terminal.json"
+output_path = "~/AppData/Local/Microsoft/Windows Terminal/Fragments/Astral/astral.json"
+
+[templates.hyprland_lua]
+input_path  = "~/.config/matugen/templates/hyprland.lua"
+output_path = "~/.config/hypr/colors.lua"
+post_hook   = "hyprctl reload"
+
+[templates.quickshell]
+input_path  = "~/.config/matugen/templates/quickshell.json.hbs"
+output_path = "~/.config/quickshell/colors/Colors.json"
+
+[templates.cava]
+input_path  = "~/.config/matugen/templates/cava"
+output_path = "~/.config/cava/config"
+
+# VS Code's "Wallpaper (matugen)" theme; open windows pick the change up live.
+[templates.vscode]
+input_path  = "~/.config/matugen/templates/vscode-theme.json"
+output_path = "~/.vscode/extensions/local.wallpaper-theme-1.0.0/themes/wallpaper-color-theme.json"

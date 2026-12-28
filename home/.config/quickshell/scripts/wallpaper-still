@@ -1,0 +1,21 @@
+#!/bin/sh
+# wallpaper-still for Windows' BusyBox: an image is its own still, a video
+# gives a frame when ffmpeg is installed.
+file=$1
+[ -f "$file" ] || exit 1
+case $file in
+    *.[mM][pP]4 | *.[wW][eE][bB][mM] | *.[mM][kK][vV] | *.[mM][oO][vV] | *.[mM]4[vV]) ;;
+    *) printf '%s\n' "$file"; exit 0 ;;
+esac
+dir=$HOME/.cache/quickshell/wallpaper-frames
+out=$dir/$(printf '%s' "$file" | md5sum | cut -c1-16).jpg
+if [ ! -s "$out" ] || [ "$file" -nt "$out" ]; then
+    mkdir -p "$dir"
+    tmp=$out.$$.jpg
+    for at in 1 0; do
+        ffmpeg -nostdin -loglevel error -y -ss "$at" -i "$file" -frames:v 1 -pix_fmt yuvj420p -q:v 2 "$tmp" && [ -s "$tmp" ] && break
+    done
+    [ -s "$tmp" ] || { rm -f "$tmp"; exit 1; }
+    mv -f "$tmp" "$out"
+fi
+printf '%s\n' "$out"

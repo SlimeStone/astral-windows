@@ -1,0 +1,21 @@
+{
+    "colorMode": "wallpaper",
+    "customColor": "",
+    "customText": "",
+    "floatInset": 64,
+    "frameWidth": 10,
+    "hidden": [
+        "temp",
+        "cpu"
+    ],
+    "outline": true,
+    "overflow": "hover",
+    "scrollSpeed": "normal",
+    "style": "pills",
+    "textMode": "wallpaper",
+    "textTone": "auto",
+    "tone": "default",
+    "transparency": 0.2,
+    "widths": {
+    }
+}

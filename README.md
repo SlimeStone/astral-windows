@@ -1,0 +1,122 @@
+# Astral for Windows
+
+The Arch + Hyprland desktop on this laptop, on its Windows side: the same bar, control panel, launcher, lock screen, widgets, wallpapers, animations, icons, pointer and fonts.
+
+![The desktop](docs/desktop.jpg)
+
+| | |
+|---|---|
+| ![Control panel](docs/panel.jpg) | ![Launcher](docs/launcher.jpg) |
+| ![Files, tiled](docs/files.jpg) | ![Shutting down](docs/shutdown.jpg) |
+
+These pictures are the Windows program, running under Wine.
+
+No Windows app can load this desktop, so this repository contains one that can. `astral.exe` runs the **same QML files** as Quickshell does on Linux and the **same `hyprland.lua`**, and tiles Windows' own windows by Hyprland's rules. It isn't a lookalike drawn again by hand. [docs/theme.md](docs/theme.md) lists every part and what does its job on Windows.
+
+> **Not yet run on real Windows.** Everything was built and tested on Linux, with the Windows programs running under Wine. What Wine can't show is [listed below](#tested-and-not-tested).
+
+## Install
+
+You need 64-bit Windows 10 (2004 or later) or 11, and about 1 GB free.
+
+1. On Windows: **Code → Download ZIP**, or `git clone`.
+2. If you downloaded the ZIP: right-click it → Properties → **Unblock**. Then extract all of it.
+3. Double-click **`install.cmd`**. If SmartScreen stops it: More info → Run anyway. The programs aren't signed.
+4. Windows asks once for an administrator. That part covers Super+L, drive and folder icons, and the sign-in picture. Say no and only that part is left out.
+
+The desktop starts at once, and from then on whenever you sign in.
+
+**To get Windows back at any moment: `Super+M`.** Explorer and the taskbar return until you start *Astral* from the Start menu or sign in again.
+
+Options, after `install.cmd`:
+
+| | |
+|---|---|
+| `--scale 1.6` | size of everything; the default keeps the Linux proportions (1.6 at 2560×1600) |
+| `--no-admin` | never ask for an administrator |
+| `--no-vscode` | leave VS Code alone |
+| `--no-explorer` | leave Explorer's icons alone |
+| `--reset` | overwrite settings you changed since the last install |
+| `--no-start` | don't start the desktop yet |
+
+To update, download again and run `install.cmd` again. Settings you changed are kept.
+
+## Uninstall
+
+Run `uninstall.cmd`. Before changing a registry value or replacing a file, setup saves the old one, and uninstall puts it back. Files of yours that it changed or that you edited go to `%LOCALAPPDATA%\Astral\kept`; your notes stay in `.config\quickshell`.
+
+## Keys
+
+The same as on Linux, read from `~/.config/hypr/*.lua`.
+
+| | | | |
+|---|---|---|---|
+| `Super` (tap), `Super+R` | launcher | `Super+Q` | terminal |
+| `Super+E` | Files | `Super+C` | close window |
+| `Super+F` | fullscreen | `Super+V` | float |
+| `Super+L` | next tiling layout | `Super+arrows` | move focus |
+| `Super+1…0` | workspace | `Super+Shift+1…0` | send window there |
+| `Super+S` | hidden workspace | `Super`+drag | move, or resize with the right button |
+| `Alt+Tab` | all windows | `Super+W` | wallpapers |
+| `Super+I` | customizer | `Super+P` | power menu |
+| `Alt+Shift+C` | control panel | `Alt+Shift+N` | network panel |
+| `Super+N` | notepad | `Super+Space` | the fox |
+| ``Super+` `` | edge line | `Alt+Shift+W` | widgets |
+| `Alt+H` | lock | `Super+M` | **quit, back to Windows** |
+| `Print`, `Shift+Print`, `Ctrl+Print` | screenshot: screen, area, area to clipboard | `Alt+R`, `Alt+Shift+R` | record, stop |
+
+On the lock screen **F12** opens Windows' own lock screen, should you ever need a way out.
+
+## Settings
+
+Your files sit where they do on Linux, under `C:\Users\you\.config`, and take effect when saved. Windows-only settings go in `.config\astral\astral.json`:
+
+```json
+{
+  "scale": 1.6,
+  "bootAnimation": true,
+  "hideTitlebars": true,
+  "windowOpacity": true,
+  "screenEffect": true,
+  "keepTitlebar": ["obs64"],
+  "floatPrograms": ["calc"],
+  "ignoreWindows": [],
+  "renderer": "d3d11"
+}
+```
+
+`keepTitlebar` and `floatPrograms` take program names without `.exe`; `ignoreWindows` takes window class names. `renderer` can also be `opengl`, `vulkan` or `software`, if the graphics misbehave. Set `"corners": "windows"` for Windows' own rounding, which is cheaper to draw.
+
+Logs: `C:\Users\you\.cache\astral\`.
+
+## What can't be the same
+
+Windows doesn't allow these to be replaced, so they differ:
+
+- **The first seconds of boot.** Windows' logo and spinner belong to its boot loader. The boot menu before it (Limine) is already Astral, and the Astral boot dial plays as soon as you've signed in.
+- **The sign-in screen after a restart** gets the Astral background, but keeps Windows' layout. Settings may then say that your organisation manages the lock picture. Locking with `Alt+H` gives the real Astral lock screen.
+- **The end of shutdown.** The Astral animation plays, then Windows' own "Shutting down" follows for a moment.
+- **Programs run as administrator** aren't tiled, and `Ctrl+Alt+Del` looks like Windows'.
+- **Menus of tray icons** are drawn by the programs themselves.
+- **The terminal** is Windows Terminal in kitty's colours, font and prompt; it has no trailing cursor.
+- **Emoji** are Windows' own.
+- **Wallpaper Engine scenes and Spotify's own lyrics** are off. Lyrics from LRCLIB work.
+- **A Wallhaven key** isn't included. Enter yours in the wallpaper picker's settings.
+
+## Tested, and not tested
+
+Tested with the Windows programs under Wine: installing, upgrading while running and uninstalling, with the registry and files compared before and after; the boot dial, desktop, control panel, launcher, power menu, lock screen and shutdown screens; tiling and keys; changing the wallpaper with live recolouring; clipboard, screenshots and the audio visualiser. The pointer matches the Linux one pixel for pixel. Files differs from the themed Nautilus by 1.2 of 255 levels on average.
+
+**Not tested, because it needs real Windows:** transparency over Direct3D 11, screen recording, Wi-Fi and Bluetooth, media controls, brightness, unlocking with your real password, icons of Store apps, and Files' copying (it uses Explorer's engine, which Wine lacks; an older one was tested instead).
+
+So for the first run, save your work, and remember `Super+M`. If something fails, the logs above say why.
+
+## Building
+
+The built programs are in `dist/`, so there's no need to. [docs/building.md](docs/building.md) explains how.
+
+## Credits
+
+The [Quickshell configuration](https://github.com/dhrruvsharma/shell) · [Quickshell](https://quickshell.outfoxxed.me) and [Hyprland](https://hypr.land), whose behaviour the host reproduces · [candy-icons](https://github.com/EliverLara/candy-icons) · Adwaita and Nautilus symbols (GNOME) · [Qt](https://qt.io) (LGPL) · [matugen](https://github.com/InioX/matugen) · [BusyBox for Windows](https://frippery.org/busybox/) (GPL) · [Lua](https://lua.org) · [jq](https://jqlang.org) · [Python](https://python.org) · FFmpeg (LGPL, from Qt) · Adwaita Sans, Orbitron, JetBrains Mono, Material Symbols and the other fonts, each under its own licence · wallpapers from [Wallhaven](https://wallhaven.cc), which belong to their artists.
+
+Keep this repository private unless you've checked those licences, the wallpapers' above all.

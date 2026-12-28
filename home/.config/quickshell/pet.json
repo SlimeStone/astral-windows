@@ -1,0 +1,138 @@
+{
+    "affection": 24,
+    "chatty": 1,
+    "fur": "ginger",
+    "lastFed": 1798481182650,
+    "lastGreeting": "2026-12-28",
+    "name": "Chintu",
+    "recent": [
+        {
+            "icon": "tune",
+            "image": "",
+            "key": "trick:t-control",
+            "subtitle": "Trick \u00b7 qs ipc call controlCenter changeVisible",
+            "terminal": false,
+            "title": "Control",
+            "type": "cmd",
+            "value": "qs ipc call controlCenter changeVisible"
+        },
+        {
+            "icon": "palette",
+            "image": "",
+            "key": "trick:t-themes",
+            "subtitle": "Trick \u00b7 qs ipc call themes desktop",
+            "terminal": false,
+            "title": "Themes",
+            "type": "cmd",
+            "value": "qs ipc call themes desktop"
+        },
+        {
+            "icon": "sticky_note_2",
+            "image": "",
+            "key": "trick:t-notes",
+            "subtitle": "Trick \u00b7 qs ipc call notepad toggle",
+            "terminal": false,
+            "title": "Notepad",
+            "type": "cmd",
+            "value": "qs ipc call notepad toggle"
+        },
+        {
+            "icon": "terminal",
+            "image": "",
+            "key": "trick:t-terminal",
+            "subtitle": "Trick \u00b7 kitty",
+            "terminal": false,
+            "title": "Terminal",
+            "type": "cmd",
+            "value": "kitty"
+        },
+        {
+            "icon": "folder",
+            "image": "",
+            "key": "trick:t-files",
+            "subtitle": "Trick \u00b7 nautilus --new-window",
+            "terminal": false,
+            "title": "Files",
+            "type": "cmd",
+            "value": "nautilus --new-window"
+        },
+        {
+            "icon": "language",
+            "image": "",
+            "key": "trick:t-browser",
+            "subtitle": "Trick \u00b7 brave-origin",
+            "terminal": false,
+            "title": "Browser",
+            "type": "cmd",
+            "value": "brave-origin"
+        }
+    ],
+    "reminders": [],
+    "roam": "bar",
+    "seeded": true,
+    "shown": true,
+    "sleepAtNight": true,
+    "species": "fox",
+    "tricks": [
+        {
+            "cmd": "kitty",
+            "icon": "terminal",
+            "id": "t-terminal",
+            "name": "Terminal"
+        },
+        {
+            "cmd": "nautilus --new-window",
+            "icon": "folder",
+            "id": "t-files",
+            "name": "Files"
+        },
+        {
+            "cmd": "brave-origin",
+            "icon": "language",
+            "id": "t-browser",
+            "name": "Browser"
+        },
+        {
+            "cmd": "grimblast copy area",
+            "icon": "screenshot_region",
+            "id": "t-shot",
+            "name": "Screenshot"
+        },
+        {
+            "cmd": "qs ipc call wallpaper toggle",
+            "icon": "wallpaper",
+            "id": "t-wall",
+            "name": "Wallpapers"
+        },
+        {
+            "cmd": "qs ipc call controlCenter changeVisible",
+            "icon": "tune",
+            "id": "t-control",
+            "name": "Control"
+        },
+        {
+            "cmd": "qs ipc call clipboardManager changeVisible",
+            "icon": "content_paste",
+            "id": "t-clip",
+            "name": "Clipboard"
+        },
+        {
+            "cmd": "qs ipc call notepad toggle",
+            "icon": "sticky_note_2",
+            "id": "t-notes",
+            "name": "Notepad"
+        },
+        {
+            "cmd": "qs ipc call themes desktop",
+            "icon": "palette",
+            "id": "t-themes",
+            "name": "Themes"
+        },
+        {
+            "cmd": "qs ipc call lockscreen lock",
+            "icon": "lock",
+            "id": "t-lock",
+            "name": "Lock"
+        }
+    ]
+}

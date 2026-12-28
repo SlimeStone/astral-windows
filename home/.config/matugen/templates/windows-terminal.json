@@ -1,0 +1,45 @@
+{
+  "profiles": [
+    {
+      "guid": "{a57a1000-6b1d-4c0e-9a51-a57a1a57a100}",
+      "name": "Astral",
+      "commandline": "powershell.exe -NoLogo -NoExit -ExecutionPolicy Bypass -File \"%USERPROFILE%/.config/astral/prompt.ps1\"",
+      "startingDirectory": "%USERPROFILE%",
+      "colorScheme": "Astral",
+      "font": { "face": "JetBrainsMono Nerd Font", "size": 10.5, "cellHeight": "1.43" },
+      "opacity": 80,
+      "useAcrylic": false,
+      "padding": "16",
+      "cursorShape": "bar",
+      "historySize": 10000,
+      "bellStyle": "none",
+      "scrollbarState": "hidden",
+      "antialiasingMode": "grayscale"
+    }
+  ],
+  "schemes": [
+    {
+      "name": "Astral",
+      "background": "{{ colors.background.default.hex }}",
+      "foreground": "{{ colors.on_surface.default.hex }}",
+      "selectionBackground": "{{ colors.primary.default.hex }}",
+      "cursorColor": "{{ colors.primary.default.hex }}",
+      "black": "{{ colors.surface_container_high.default.hex }}",
+      "red": "#ff6b61",
+      "green": "#8fe3b5",
+      "yellow": "#f5d58c",
+      "blue": "{{ colors.primary.default.hex }}",
+      "purple": "{{ colors.tertiary.default.hex }}",
+      "cyan": "#7fdcec",
+      "white": "{{ colors.on_surface_variant.default.hex }}",
+      "brightBlack": "{{ colors.outline.default.hex }}",
+      "brightRed": "#ff9a90",
+      "brightGreen": "#b0f2cd",
+      "brightYellow": "#ffe6ae",
+      "brightBlue": "{{ colors.primary_fixed.default.hex }}",
+      "brightPurple": "{{ colors.tertiary_fixed.default.hex }}",
+      "brightCyan": "#aeeef8",
+      "brightWhite": "{{ colors.on_surface.default.hex }}"
+    }
+  ]
+}

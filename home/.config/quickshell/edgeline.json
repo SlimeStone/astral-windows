@@ -1,0 +1,71 @@
+{
+    "activeTab": 0,
+    "closeDelay": 900,
+    "closeOnLeave": true,
+    "edge": "bottom",
+    "enabled": true,
+    "known": [
+        "workspaces",
+        "calendar",
+        "media",
+        "wifi",
+        "bluetooth",
+        "dns",
+        "vpn",
+        "sound",
+        "system",
+        "notes",
+        "notifications",
+        "tray",
+        "commands"
+    ],
+    "length": 120,
+    "minimal": false,
+    "peek": true,
+    "pos": 0.5,
+    "tabs": [
+        {
+            "icon": "dashboard",
+            "name": "Overview",
+            "panels": [
+                "workspaces",
+                "calendar",
+                "notifications"
+            ]
+        },
+        {
+            "icon": "wifi",
+            "name": "Connect",
+            "panels": [
+                "wifi",
+                "bluetooth",
+                "dns",
+                "vpn"
+            ]
+        },
+        {
+            "icon": "music_note",
+            "name": "Listen",
+            "panels": [
+                "media",
+                "sound"
+            ]
+        },
+        {
+            "icon": "monitor_heart",
+            "name": "System",
+            "panels": [
+                "system",
+                "tray",
+                "commands"
+            ]
+        },
+        {
+            "icon": "edit_note",
+            "name": "Notes",
+            "panels": [
+                "notes"
+            ]
+        }
+    ]
+}

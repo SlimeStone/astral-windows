@@ -1,0 +1,9 @@
+{
+    "bar": "click",
+    "barDelay": 300,
+    "closeDelay": 600,
+    "closeOnLeave": true,
+    "github": "click",
+    "launcher": "click",
+    "notes": "click"
+}

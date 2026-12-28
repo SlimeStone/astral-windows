@@ -1,0 +1,25 @@
+#!/bin/sh
+# wallpaper-apply for Windows' BusyBox: the same steps as the original.
+file=$1
+[ -f "$file" ] || { echo "wallpaper-apply: '$file' not found" >&2; exit 1; }
+still=$("$(dirname "$0")/wallpaper-still" "$file") || { echo "wallpaper-apply: no still image for '$file'" >&2; exit 1; }
+ln -sfn "$file" "$HOME/.cache/current_wallpaper_source"
+ln -sfn "$still" "$HOME/.cache/current_wallpaper"
+# The picture behind VS Code (its colours come from matugen, below).
+code=$HOME/.vscode/extensions/local.wallpaper-theme-1.0.0
+[ -d "$code" ] && cp -f "$still" "$code/.new.jpg" && mv -f "$code/.new.jpg" "$code/wallpaper.jpg"
+command -v matugen >/dev/null || exit 0
+set --
+scheme=$HOME/.config/quickshell/palette.json
+mode=
+if [ -f "$scheme" ]; then
+    mode=$(jq -r '.mode // empty' "$scheme" 2>/dev/null)
+    type=$(jq -r '.scheme // empty' "$scheme" 2>/dev/null)
+    contrast=$(jq -r '.contrast // empty' "$scheme" 2>/dev/null)
+    case $mode in dark | light) set -- "$@" -m "$mode" ;; esac
+    case $type in scheme-*) set -- "$@" -t "$type" ;; esac
+    case $contrast in '' | *[!0-9.-]*) ;; *) set -- "$@" --contrast "$contrast" ;; esac
+fi
+own=$HOME/.config/matugen/overrides/$(basename "$file").json
+[ -f "$own" ] && [ "$mode" != light ] && set -- "$@" --import-json "$own"
+exec nice -n 19 matugen image "$still" --source-color-index 0 "$@"

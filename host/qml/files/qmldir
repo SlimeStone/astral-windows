@@ -1,0 +1,9 @@
+module AstralFiles
+singleton Look 1.0 Look.qml
+Sym 1.0 Sym.qml
+Btn 1.0 Btn.qml
+Tip 1.0 Tip.qml
+Menu 1.0 Menu.qml
+Ask 1.0 Ask.qml
+Field 1.0 Field.qml
+Entry 1.0 Entry.qml

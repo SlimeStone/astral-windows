@@ -1,0 +1,41 @@
+[Icon Theme]
+Name=Astral-Icons
+Comment=Candy icons with ember and crimson folders
+Inherits=candy-icons,Adwaita,breeze-dark,hicolor
+
+
+# Directory list
+Directories=Apps/48,Mimetypes/48,Places/48,Places/16
+Example=folder
+DisplayDepth=32
+
+FollowsColorScheme=true
+
+[Places/48]
+Size=48
+Context=Places
+MinSize=32
+MaxSize=512
+Type=Scalable
+
+[Places/16]
+Size=16
+Context=Places
+MinSize=8
+MaxSize=32
+Type=Scalable
+
+[Mimetypes/48]
+Size=48
+Context=MimeTypes
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+
+[Apps/48]
+Size=48
+Context=Applications
+MinSize=8
+MaxSize=512
+Type=Scalable

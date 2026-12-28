@@ -1,0 +1,18 @@
+{
+  "chamberRadius": 39,
+  "chamberSize": 34,
+  "corner": "bottomRight",
+  "discRadius": 71,
+  "expressive": true,
+  "hideAfter": 4,
+  "minWorkSpaceAmount": 1,
+  "openOnSwitch": true,
+  "peekOffset": 6,
+  "revealOnHover": true,
+  "revealOnSwitch": true,
+  "skin": "orrery",
+  "toothWidth": 51,
+  "valleyDepth": 36,
+  "visibility": "always",
+  "workSpaceAmount": 8
+}

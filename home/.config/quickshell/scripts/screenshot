@@ -1,0 +1,3 @@
+#!/bin/sh
+# Windows: the stand-in does it (host/src/tool_shot.cpp).
+exec screenshot.exe "$@"
