@@ -57,8 +57,9 @@ Singleton {
     // A layer surface that takes the keyboard "on demand" gets it on Hyprland
     // when the pointer's over it. niri gives it when the surface maps or is
     // clicked, so a surface that's always there has to claim it to be typed
-    // in as it opens.
-    readonly property bool focusNeedsClaim: root.isNiri
+    // in as it opens. So it is on Windows, where the keyboard also has to be
+    // handed back to the window that had it.
+    readonly property bool focusNeedsClaim: root.isNiri || Qt.platform.os === "windows"
 
     // ── Workspaces ───────────────────────────────────────────────────────────
     // The focused workspace's number (below 0 on a special one).

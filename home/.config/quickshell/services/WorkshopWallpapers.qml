@@ -571,7 +571,9 @@ Singleton {
         for (const id of ids)
             tried[id] = true;
         _stillsTried = tried;
-        stillMaker.exec(["nice", "-n", "10", script, "stills"].concat(ids));
+        // Behind "nice", Windows can't run a script by its first line.
+        const nice = Qt.platform.os === "windows" ? [] : ["nice", "-n", "10"];
+        stillMaker.exec(nice.concat([script, "stills"], ids));
     }
 
     Process {

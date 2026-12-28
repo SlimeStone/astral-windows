@@ -188,7 +188,7 @@
     "subtext": "Toggle Media Panel"
   },
   {
-    "text": "qs ipc call networkPanel changeVisible",
+    "text": "qs ipc call networkPanel changeVisible wifi",
     "subtext": "Toggle Network Panel · ALT+SHIFT+N"
   },
   {

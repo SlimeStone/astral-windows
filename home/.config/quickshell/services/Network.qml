@@ -535,10 +535,21 @@ Singleton {
         id: settle
         interval: 600
         onTriggered: {
+            root.getWifiStatus();
             root.updateConnections();
             root.refreshAddress();
             root.settled();
         }
+    }
+
+    // On Windows the radio's state isn't known for the first minute, and reads
+    // as off: keep asking until it is on, for two minutes at most.
+    Timer {
+        property int asked: 0
+        interval: 10000
+        repeat: true
+        running: Qt.platform.os === "windows" && !root.wifiEnabled && asked < 12
+        onTriggered: { asked++; root.getWifiStatus(); }
     }
 
     Timer {

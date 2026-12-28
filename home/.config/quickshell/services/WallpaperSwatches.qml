@@ -183,7 +183,9 @@ Singleton {
             return;
         total = missing.length;
         read = 0;
-        worker.command = ["nice", "-n", "19", "python3", Quickshell.shellPath("scripts/wallpaper-palettes.py"), dir].concat(missing);
+        // Behind "nice", Windows finds the Store's python3 instead of ours.
+        const nice = Qt.platform.os === "windows" ? [] : ["nice", "-n", "19"];
+        worker.command = nice.concat(["python3", Quickshell.shellPath("scripts/wallpaper-palettes.py"), dir], missing);
         worker.running = true;
     }
 

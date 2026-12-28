@@ -363,7 +363,8 @@ Singleton {
             return _icons["application-x-executable"] || "application-x-executable"
         if (_icons[name])
             return _icons[name]
-        if (name.startsWith("/") || Quickshell.iconPath(name, true) !== "")
+        // "app:â€¦" is a Windows app's own icon, which the host draws.
+        if (name.startsWith("/") || name.startsWith("app:") || Quickshell.iconPath(name, true) !== "")
             return name
         return _icons["application-x-executable"] || "application-x-executable"
     }
