@@ -9,6 +9,7 @@
 #include <magnification.h>
 #include <shlobj.h>
 #include <shellscalingapi.h>
+#include <appmodel.h>
 #include <QCoreApplication>
 #include <QFile>
 #include <QGuiApplication>
@@ -99,6 +100,19 @@ void queueMove(POINT p);
 void dragStart(quintptr h, bool resize, POINT p);
 void dragEnd();
 
+// Windows' shortcuts to a part of its interface the shell stands in for: the
+// start menu, search, widgets, quick settings, task view, snapping, virtual
+// desktops, the taskbar's buttons. Not listed, so they still work: Super+H
+// (dictation), K (cast), G (game bar), U (accessibility), plus and minus…
+bool windowsPanel(uint vk, uint mods)
+{
+    if (mods & 1) {
+        if ((vk >= '0' && vk <= '9') || (vk >= VK_LEFT && vk <= VK_DOWN) || vk == VK_F4) return true;
+        static const QSet<uint> keys = {'A', 'B', 'C', 'D', 'J', 'M', 'N', 'Q', 'S', 'T', 'W', 'X', 'Z', VK_TAB, VK_HOME, VK_OEM_COMMA, VK_F23};
+        return keys.contains(vk);
+    }
+    return vk == VK_TAB && (mods & 2); // Alt+Shift+Tab, Ctrl+Alt+Tab
+}
 LRESULT CALLBACK keyHook(int code, WPARAM w, LPARAM l)
 {
     if (code != HC_ACTION) return CallNextHookEx(nullptr, code, w, l);
@@ -142,6 +156,15 @@ LRESULT CALLBACK keyHook(int code, WPARAM w, LPARAM l)
         // that opens its menu; anything in between prevents that.
         if (!again && (mods & 2)) inject({{0xE8, true}, {0xE8, false}});
         return 1;
+    }
+    if (platform::windowsUiHidden()) {
+        if (vk == VK_ESCAPE && mods == 4) { // Ctrl+Esc is the start menu too
+            for (const HotKey &h : std::as_const(g_in.keys))
+                if (h.tap && !g_in.down.contains(vk)) { fire(h.id); break; }
+            g_in.down.insert(vk);
+            return 1;
+        }
+        if (windowsPanel(vk, mods)) { g_in.down.insert(vk); return 1; }
     }
     if (g_in.super && !g_in.replayed) {
         // Not one of ours: hand Windows the Super it hasn't seen, so its own
@@ -258,11 +281,6 @@ public:
     {
         g_wm = this;
         readOptions();
-        ANIMATIONINFO a{sizeof a, 0};
-        SystemParametersInfoW(SPI_GETANIMATION, sizeof a, &a, 0);
-        m_minAnimate = a.iMinAnimate;
-        a.iMinAnimate = 0;
-        SystemParametersInfoW(SPI_SETANIMATION, sizeof a, &a, 0);
         allowWinL(false);
         const DWORD own = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
         const auto listen = [&](DWORD from, DWORD to, DWORD flags) { m_hooks << SetWinEventHook(from, to, nullptr, &WinWm::event, 0, 0, flags); };
@@ -274,6 +292,7 @@ public:
         listen(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_NAMECHANGE, own);
         listen(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, own);
         EnumWindows([](HWND h, LPARAM self) -> BOOL { reinterpret_cast<WinWm *>(self)->consider(h); return TRUE; }, LPARAM(this));
+        m_started = true;
         g_in.thread = std::thread([] {
             g_in.id = GetCurrentThreadId();
             SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
@@ -307,8 +326,6 @@ public:
             MagSetFullscreenColorEffect(&id);
             MagUninitialize();
         }
-        ANIMATIONINFO a{sizeof a, m_minAnimate};
-        SystemParametersInfoW(SPI_SETANIMATION, sizeof a, &a, 0);
         allowWinL(true);
     }
 
@@ -442,7 +459,8 @@ public:
         }
         const COLORREF none = DWMWA_COLOR_NONE;
         DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, &none, sizeof none);
-        strip(m, w.exe);
+        if (!before && m_started && packaged(pid)) QTimer::singleShot(900, this, [this, h, exe = w.exe] { if (Managed *m = m_all.value(h)) { strip(m, exe); measure(m); } });
+        else strip(m, w.exe);
         measure(m);
         RECT f;
         if (SUCCEEDED(DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, &f, sizeof f))) w.floatRect = logical(QRect(f.left, f.top, f.right - f.left, f.bottom - f.top));
@@ -455,6 +473,15 @@ public:
         { QMutexLocker l(&g_in.lock); g_in.windows.insert(quintptr(h)); }
         emit opened(w);
         if (GetForegroundWindow() == h) emit focused(quintptr(h));
+    }
+    static bool packaged(DWORD pid)
+    {
+        const HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (!p) return false;
+        UINT32 n = 0;
+        const LONG r = GetPackageFullName(p, &n, nullptr);
+        CloseHandle(p);
+        return r == ERROR_INSUFFICIENT_BUFFER;
     }
     // Windows' own title bar goes, a program's own stays.
     void strip(Managed *m, const QString &exe)
@@ -517,7 +544,15 @@ public:
             RemovePropW(m->h, PROP_STYLE);
             RemovePropW(m->h, PROP_PARKED);
             const RECT &o = m->original;
-            if (!IsIconic(m->h)) {
+            if (IsIconic(m->h)) {
+                WINDOWPLACEMENT p{};
+                p.length = sizeof p;
+                GetWindowPlacement(m->h, &p);
+                p.rcNormalPosition = o;
+                p.showCmd = SW_SHOWMINNOACTIVE;
+                p.flags = WPF_ASYNCWINDOWPLACEMENT | (m->zoomed ? WPF_RESTORETOMAXIMIZED : 0);
+                SetWindowPlacement(m->h, &p);
+            } else {
                 SetWindowPos(m->h, nullptr, o.left, o.top, o.right - o.left, o.bottom - o.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_ASYNCWINDOWPOS);
                 if (m->zoomed) ShowWindowAsync(m->h, SW_SHOWMAXIMIZED);
             }
@@ -1010,8 +1045,7 @@ private:
     QTimer m_poll, m_fix;
     HWND m_moving = nullptr, m_hover = nullptr;
     HKL m_layout = nullptr;
-    int m_minAnimate = 1;
-    bool m_raise = false, m_magnifier = false, m_swiping = false;
+    bool m_started = false, m_raise = false, m_magnifier = false, m_swiping = false;
     struct { HWND h = nullptr; bool resize = false; QPoint from; QRect rect; bool floating = false, left = false, top = false; QPoint last; } m_drag;
     QHash<HANDLE, Pad> m_pads;
     QHash<ULONG, double> m_touch;

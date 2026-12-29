@@ -717,49 +717,6 @@ public:
 private:
     QTimer m_timer; QSqlDatabase m_db; QString m_file; qint64 m_last = -1; int m_version = -1;
 };
-// Focus assist to "priority only" keeps Windows' banners away; the setting
-// has no public API, only the state name the Settings app itself writes.
-void ownBanners(bool ours)
-{
-    struct Name { ULONG d[2]; } quiet = {{0xA3BF1C75, 0x0D83063E}};
-    using Update = LONG(NTAPI *)(const Name *, const void *, ULONG, const GUID *, const void *, ULONG, ULONG);
-    using Query = LONG(NTAPI *)(const Name *, const GUID *, const void *, ULONG *, void *, ULONG *);
-    const HMODULE nt = GetModuleHandleW(L"ntdll.dll");
-    const auto update = reinterpret_cast<Update>(reinterpret_cast<void *>(GetProcAddress(nt, "NtUpdateWnfStateData")));
-    const auto query = reinterpret_cast<Query>(reinterpret_cast<void *>(GetProcAddress(nt, "NtQueryWnfStateData")));
-    static ULONG before = 0;
-    if (!update || !query) return;
-    ULONG value = 0, size = sizeof value, stamp = 0;
-    if (ours && query(&quiet, nullptr, nullptr, &stamp, &value, &size) == 0) before = value;
-    value = ours ? 1 : before;
-    update(&quiet, &value, sizeof value, nullptr, nullptr, 0, 0);
-}
-
-// ── Explorer's own bar ──────────────────────────────────────────────────────
-QList<HWND> explorerBars()
-{
-    QList<HWND> l;
-    for (const wchar_t *cls : {L"Shell_TrayWnd", L"Shell_SecondaryTrayWnd"})
-        for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, cls, nullptr));) {
-            DWORD pid = 0;
-            GetWindowThreadProcessId(h, &pid);
-            if (pid != GetCurrentProcessId()) l << h;
-        }
-    return l;
-}
-void showExplorerBar(bool show)
-{
-    static bool changed = false; static UINT_PTR was = 0;
-    const auto bars = explorerBars();
-    for (HWND h : bars) {
-        APPBARDATA d{};
-        d.cbSize = sizeof d;
-        d.hWnd = h;
-        if (!show && !changed) { was = SHAppBarMessage(ABM_GETSTATE, &d); changed = true; d.lParam = ABS_AUTOHIDE; SHAppBarMessage(ABM_SETSTATE, &d); }
-        if (show && changed) { d.lParam = LPARAM(was); SHAppBarMessage(ABM_SETSTATE, &d); changed = false; }
-        if (IsWindowVisible(h) != BOOL(show)) ShowWindow(h, show ? SW_SHOWNA : SW_HIDE);
-    }
-}
 LRESULT CALLBACK messageProc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
     if (m == WM_THROUGH) {
@@ -772,7 +729,7 @@ LRESULT CALLBACK messageProc(HWND h, UINT m, WPARAM w, LPARAM l)
         if (w == WTS_SESSION_LOCK) emit Bus::get()->sessionLocked();
         if (w == WTS_SESSION_UNLOCK) emit Bus::get()->sessionUnlocked();
     }
-    if (m == WM_ENDSESSION && w) platform::shutdownCleanup();
+    if (m == WM_ENDSESSION && w) platform::shutdownCleanup(true);
     return DefWindowProcW(h, m, w, l);
 }
 }
@@ -791,28 +748,21 @@ void makeMessageWindow()
 
 void startup()
 {
+    Bus::get(); // made here, on the thread with the event loop: what the others queue for it arrives there
     makeMessageWindow();
-    SystemParametersInfoW(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, nullptr, 0);
     startGuard();
+    takeWindows();
     std::thread(wmiLoop).detach();
     std::thread(appsThread).detach();
     startAudio();
     startWinRt();
     startTray();
-    if (!qEnvironmentVariableIsSet("ASTRAL_KEEP_TASKBAR")) {
-        showExplorerBar(false);
-        // Explorer brings its bar back now and then (a restart, a new monitor).
-        auto *t = new QTimer(qApp);
-        QObject::connect(t, &QTimer::timeout, [] { showExplorerBar(false); });
-        t->start(1000);
-    }
     // An update of VS Code drops the stylesheet's link: put it back.
     QTimer::singleShot(15000, qApp, [] {
         const QString own = QCoreApplication::applicationDirPath();
         if (QFile::exists(own + "/vscode.py")) QProcess::startDetached(own + "/python/pythonw.exe", {own + "/vscode.py", "link", "--quiet"});
     });
     new Toasts;
-    ownBanners(true);
     // New programs in the start menu.
     auto *fs = new QFileSystemWatcher(qApp);
     for (const QString &root : {qEnvironmentVariable("APPDATA") + "/Microsoft/Windows/Start Menu/Programs", qEnvironmentVariable("ProgramData") + "/Microsoft/Windows/Start Menu/Programs"}) {
@@ -830,14 +780,15 @@ void startup()
     QObject::connect(slow, &QTimer::timeout, [] { std::thread(appsThread).detach(); });
     slow->start(600000);
 }
-void shutdownCleanup()
+void shutdownCleanup(bool signingOut)
 {
     static bool done = false;
     if (done) return;
     done = true;
     stopTray();
-    if (!qEnvironmentVariableIsSet("ASTRAL_KEEP_TASKBAR")) showExplorerBar(true);
-    ownBanners(false);
+    // Signing out with the shell set to start again: the colours stay, so the
+    // next sign-in doesn't begin in Windows' own.
+    giveWindowsBack(!signingOut || !startsWithWindows());
     markClean();
 }
 }

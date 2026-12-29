@@ -57,7 +57,8 @@ double earlyScale(double w) { return w > 0 ? w : 1; }
 bool freshLogin() { return qEnvironmentVariableIsSet("ASTRAL_FRESH"); }
 void leaveSession(const QString &how) { qInfo() << "leave" << how; QCoreApplication::quit(); }
 void startup() {}
-void shutdownCleanup() {}
+void shutdownCleanup(bool) {}
+int restoreEverything() { return 0; }
 Battery battery() { Battery b; b.present = true; b.level = .78; b.state = 2; b.rate = 11.4; b.energy = 44; b.capacity = 57; b.design = 60; b.toEmpty = 14000; return b; }
 static int s_profile = 1;
 int powerProfile() { return s_profile; }

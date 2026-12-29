@@ -1,4 +1,45 @@
-# First test on real Windows, 28 December 2026
+# Tests on real Windows
+
+## Second round, 29 December 2026
+
+**Not installed yet; nothing found that speaks against it.** The host was rebuilt on
+Windows with the bugs below fixed, and Windows' own look and interface now go away while
+Astral runs. Four trial runs, about a minute each, on the same PC.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Volume changed while running (bug 1) | Passed | Windows 67 → 54 → 67 %, the bar the same in captures |
+| Music widget (bug 1) | Passed | title, artist, position and controls of a test tone |
+| Bluetooth and Wi-Fi state (bugs 1, 2) | Passed | "On" in the control panel about 20 s after the start |
+| Notepad when tiled (bug 3) | Passed | capture: one title bar, with its buttons |
+| Foreground lock put back (bug 4) | Passed | 2147483647 after every run |
+| Paint, maximised, minimised while Astral ran (bug 5) | Passed | still minimised, restores to maximised, same rectangle |
+| `nice python3` (bug 6) | Passed | runs the bundled Python |
+| Taskbar hidden | Passed | gone about 4 s after the start, two flickers under 0.1 s while loading; shown again by force, gone within 0.4 s |
+| `Win+X`, `Win+Tab`, `Win+Z`, `Win+D`, `Win+B` | Passed | simulated; nothing of Windows' opened |
+| `Ctrl+Esc` | Passed | opens Astral's launcher |
+| Dark mode, accent, pointer | Passed | 36 settings compared; accent follows a changed Colors.json within 2 s |
+| `Super+M` | Passed | 0 of 68 recorded settings differ from before |
+| Shell killed | Passed | taskbar back after 1.5 s, shell running again after about 4 s |
+| Shell and guard killed, `--restore-windows` | Passed | 0 of 68 settings differ |
+| Installer: giving back what older versions changed | Logic only | on a throwaway registry key |
+| Memory | Still high | 1.3 GB working set after about 35 s |
+
+**Not tested:** the installer on real Windows, signing out and in, wallpaper behind the
+desktop (this PC has a slideshow, which is left alone), a wallpaper change from the
+picker, touchpad swipes, light mode, more than one monitor, pairing, and everything the
+first round lists as not tested.
+
+Changed for this: `host/src/look_win.cpp` (new), `platform_win.cpp`, `session_win.cpp`,
+`wm_win.cpp`, `winrt_win.cpp`, `tools.cpp`, `tool_net.cpp`, `main.cpp`, `tools/setup.py`,
+`tools/repack.py` (new). The installer no longer changes colours, pointer, wallpaper or
+touchpad for good; an update gives back what an older version changed. Also fixed:
+`nmcli monitor` stayed behind when the shell was killed.
+
+Still open: everything under "Smaller" below except the minimise animation, which the
+guard now restores. Nothing in `home/` changed in this round.
+
+## First round, 28 December 2026
 
 **Decision: not installed.** The desktop runs, tiles, looks right and quits, but the
 bar and the music widget don't follow Windows (bug 1). That is in the C++ host, so it
@@ -67,7 +108,7 @@ too**, or the next export undoes them. All paths are under `home/.config/`.
 5. `hypr/quickshell.lua` and `quickshell/ipc-commands.json`: `networkPanel changeVisible`
    gets the argument `wifi`. Alt+Shift+N did nothing without it.
 
-## Bugs left, in the C++ host
+## Bugs found in the C++ host (1 to 6 are fixed, see the second round)
 
 ### 1. Changes from background threads never reach the shell (blocks installing)
 
@@ -150,5 +191,4 @@ Spotlight background doesn't come back as one, and the VS Code icon extension st
 
 ## Next
 
-Fix bug 1, rebuild, and repeat the trial: change the volume, play a track, look at
-Bluetooth. Bugs 2 to 5 are worth doing in the same build. Then install.
+Install, and check what the second round lists as not tested.

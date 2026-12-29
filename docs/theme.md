@@ -49,6 +49,7 @@ Taken from the Linux desktop as it was on 29 December 2026. "Same" means the sam
 | Overviews | `Alt+Tab` shows every workspace live. Changing workspace pans the panorama |
 | Small ones | on-screen display for volume and brightness, network panel, media panel, calendar, clipboard, notepad, keybinds, customizer, theme and avatar pickers |
 | Wallpapers | a deck of swatches, plus the Wallhaven browser |
+| In place of Windows' | the taskbar, Start, search, widgets, quick settings, notification centre, task view and snapping are off while Astral runs |
 | Tools | screenshots, screen recording, night light, do not disturb |
 
 All are the same files. What they ask of the system (`nmcli`, `wpctl`, `playerctl`, `hyprctl`, `brightnessctl`, `wl-copy`, `cava` and so on) is answered by one program that speaks to Windows instead.
@@ -77,7 +78,7 @@ Three layouts, turned through with `Super+L`: scrolling (columns 90% wide), dwin
 |---|---|---|
 | Files | Nautilus with its own stylesheet: nebula behind, glowing folders | *Files*, a program of its own drawn to match, with tabs, search, list and grid, trash and thumbnails |
 | Icons | Astral-Icons over candy-icons | the same drawings in the shell and in Files; Explorer gets the folder and drive icons |
-| Pointer | Astral-Comet | the same images as a Windows scheme, animated |
+| Pointer | Astral-Comet | the same images as a Windows scheme, animated, while Astral runs |
 | Terminal | kitty: 80% opaque, beam cursor, padding of 16 | Windows Terminal with the same colours, font, opacity and prompt |
 | VS Code | the wallpaper theme and a stylesheet | the same theme, settings and stylesheet |
-| Everything else | dark, with a red accent | Windows' dark mode with accent `#ff5449` |
+| Everything else | dark, with a red accent | Windows' dark mode with the wallpaper's primary colour as accent, while Astral runs (`host/src/look_win.cpp`) |

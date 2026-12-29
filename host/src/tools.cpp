@@ -165,6 +165,16 @@ static std::vector<std::pair<DWORD, std::string>> processes()
     CloseHandle(s);
     return l;
 }
+HANDLE parentProcess()
+{
+    const HANDLE s = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32W e{}; e.dwSize = sizeof e;
+    HANDLE p = nullptr;
+    for (BOOL ok = Process32FirstW(s, &e); ok && !p; ok = Process32NextW(s, &e))
+        if (e.th32ProcessID == GetCurrentProcessId()) { p = OpenProcess(SYNCHRONIZE, FALSE, e.th32ParentProcessID); break; }
+    CloseHandle(s);
+    return p;
+}
 static int byName(const Args &a, bool kill)
 {
     bool exact = false, any = false;
@@ -566,7 +576,7 @@ int wmain(int argc, wchar_t **argv)
         if (first().rfind("-Q", 0) == 0) return 1; // checkupdates has them all
         return run(L"winget.exe", {"upgrade", "--all", "--include-unknown", "--accept-source-agreements", "--accept-package-agreements"}, true);
     }
-    if (me == "hyprsunset") { Sleep(INFINITE); return 0; }
+    if (me == "hyprsunset") { if (const HANDLE p = parentProcess()) WaitForSingleObject(p, INFINITE); return 0; }
     if (me == "matugen") { // the real one looks for its settings in AppData
         if (std::find(a.begin(), a.end(), "-c") == a.end() && std::find(a.begin(), a.end(), "--config") == a.end()) { a.push_back("-c"); a.push_back(nativePath("~/.config/matugen/config.toml")); }
         return run(binDir() + L"\\matugen-core.exe", a, true);
@@ -574,7 +584,16 @@ int wmain(int argc, wchar_t **argv)
     if (me == "nice" || me == "ionice") {
         size_t i = 0;
         while (i < a.size() && a[i][0] == '-') i += a[i] == "-n" || a[i] == "-c" ? 2 : 1;
-        return i < a.size() ? run(wide(a[i]), Args(a.begin() + i + 1, a.end()), true, IDLE_PRIORITY_CLASS) : 0;
+        if (i >= a.size()) return 0;
+        // As the shell itself finds programs (resolveCommand): our Python, and
+        // scripts by their first line.
+        std::string what = a[i], first;
+        Args rest(a.begin() + long(i) + 1, a.end());
+        if (std::ifstream f(wide(nativePath(what)).c_str()); f && std::getline(f, first) && first.rfind("#!", 0) == 0) {
+            rest.insert(rest.begin(), nativePath(what));
+            what = first.find("python") != std::string::npos ? "python3" : "sh";
+        }
+        return run(what == "python3" || what == "python" ? binDir() + L"\\..\\python\\python.exe" : wide(what), rest, true, IDLE_PRIORITY_CLASS);
     }
     // pactl, faillock, setsid…: nothing to do, and nothing wrong.
     if (me == "setsid" && !a.empty()) return run(wide(a[0] == "-f" && a.size() > 1 ? a[1] : a[0]), Args(a.begin() + (a[0] == "-f" ? 2 : 1), a.end()), false, DETACHED_PROCESS);

@@ -249,6 +249,26 @@ void startScan()
     }
     s_scanUntil = GetTickCount64() + 30000;
 }
+// Paired devices. Asking for a list takes Windows half a minute for each
+// protocol; a watcher tells what it knows at once, and what changes.
+DeviceWatcher s_pairs[2] = {nullptr, nullptr};
+std::map<std::wstring, DeviceInformation> s_paired; // under s_lock
+void watchPaired()
+{
+    const wchar_t *protos[2] = {CLASSIC, LE};
+    for (int i = 0; i < 2; ++i) {
+        if (s_pairs[i] && s_pairs[i].Status() != DeviceWatcherStatus::Aborted && s_pairs[i].Status() != DeviceWatcherStatus::Stopped) continue;
+        auto w = DeviceInformation::CreateWatcher(winrt::hstring(protos[i]) + L" AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True", wanted(), DeviceInformationKind::AssociationEndpoint);
+        w.Added([](const DeviceWatcher &, const DeviceInformation &d) { { QMutexLocker l(&s_lock); s_paired.insert_or_assign(std::wstring(d.Id()), d); } s_radio.ping(); });
+        w.Updated([](const DeviceWatcher &, const DeviceInformationUpdate &u) {
+            { QMutexLocker l(&s_lock); if (const auto it = s_paired.find(std::wstring(u.Id())); it != s_paired.end()) it->second.Update(u); }
+            s_radio.ping();
+        });
+        w.Removed([](const DeviceWatcher &, const DeviceInformationUpdate &u) { { QMutexLocker l(&s_lock); s_paired.erase(std::wstring(u.Id())); } s_radio.ping(); });
+        w.Start();
+        s_pairs[i] = w;
+    }
+}
 void radioLoop()
 {
     winrt::init_apartment();
@@ -264,15 +284,15 @@ void radioLoop()
             n.discovering = s_scanUntil != 0;
             if (n.enabled) {
                 const auto levels = batteries();
-                for (const wchar_t *proto : {CLASSIC, LE}) {
-                    const winrt::hstring sel = winrt::hstring(proto) + L" AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True";
-                    for (const DeviceInformation &d : DeviceInformation::FindAllAsync(sel, wanted(), DeviceInformationKind::AssociationEndpoint).get()) {
-                        BtDevice b = toDevice(d);
-                        const auto same = [&](const BtDevice &o) { return o.address == b.address; };
-                        if (b.address.isEmpty() || std::any_of(n.devices.begin(), n.devices.end(), same)) continue;
-                        b.battery = levels.value(QString(b.address).remove(':'), -1);
-                        n.devices << b;
-                    }
+                watchPaired();
+                std::vector<DeviceInformation> paired;
+                { QMutexLocker l(&s_lock); for (const auto &[id, d] : s_paired) paired.push_back(d); }
+                for (const DeviceInformation &d : paired) {
+                    BtDevice b = toDevice(d);
+                    const auto same = [&](const BtDevice &o) { return o.address == b.address; };
+                    if (b.address.isEmpty() || std::any_of(n.devices.begin(), n.devices.end(), same)) continue;
+                    b.battery = levels.value(QString(b.address).remove(':'), -1);
+                    n.devices << b;
                 }
                 QMutexLocker l(&s_lock);
                 for (const BtDevice &b : std::as_const(s_found))

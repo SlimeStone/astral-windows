@@ -75,8 +75,11 @@ class Registry:
         with winreg.CreateKeyEx(HIVES[hive], key, 0, winreg.KEY_SET_VALUE | winreg.KEY_WOW64_64KEY) as k:
             winreg.SetValueEx(k, name, 0, kind, value)
 
-    def restore(self):
-        for at, old in reversed(self.was.items()):
+    def restore(self, only=("",)):
+        """Puts back everything, or the values whose names start like that."""
+        mine = [at for at in self.was if at.startswith(only)]
+        for at in reversed(mine):
+            old = self.was[at]
             hive, key, name = at.split("|")
             try:
                 if old is None:
@@ -91,9 +94,12 @@ class Registry:
                 pass
             except OSError as e:
                 say("couldn't restore", at, "-", e)
-        if self.file.exists():
+        self.was = {at: old for at, old in self.was.items() if at not in mine}
+        if self.was:
+            self.file.write_text(json.dumps(self.was, indent=1), encoding="utf-8")
+        elif self.file.exists():
             self.file.unlink()
-        self.was = {}
+        return bool(mine)
 
     @staticmethod
     def prune(hive, key):
@@ -211,6 +217,8 @@ def stop(_=None):
             k.TerminateProcess(ctypes.c_void_p(h), 0)
             k.WaitForSingleObject(ctypes.c_void_p(h), 2000)
         k.CloseHandle(ctypes.c_void_p(h))
+    if (APP / "astral.exe").exists():  # does nothing after a proper exit
+        subprocess.run([str(APP / "astral.exe"), "--restore-windows"], creationflags=QUIET, timeout=30, check=False)
 
 
 def link_tools():
@@ -248,64 +256,36 @@ def fonts(reg):
     say(n, "fonts for other programs")
 
 
-def cursors(reg, repo):
+def cursors(repo):
+    """The pointer for this screen. The shell puts it on when it starts, as it
+    does the colours and the background, and takes it off when it stops
+    (host/src/look_win.cpp)."""
     out = ROOT / "cursors"
     r = subprocess.run([sys.executable, str(APP / "cursors.py"), str(repo / "system/cursors"), str(out), str(windows_dpi() / 96), str(SCALE)], capture_output=True, text=True, creationflags=QUIET, check=False)
     if r.returncode:
-        say("the pointer couldn't be made:", r.stderr[-300:])
-        return
-    base, key = int(r.stdout), r"Control Panel\Cursors"
-    for line in (out / "roles.txt").read_text().splitlines():
-        role, f = line.split("\t")
-        reg.put("HKCU", key, role, str(out / f), winreg.REG_EXPAND_SZ)
-    reg.put("HKCU", key, "", "Astral-Comet")
-    reg.put("HKCU", key, "Scheme Source", 0)
-    reg.put("HKCU", key, "CursorBaseSize", base)
-    apply_cursors(base)
+        raise RuntimeError(r.stderr[-300:])
+    base = int(r.stdout)
+    (out / "size.txt").write_text(str(base), encoding="utf-8")
     say("the comet pointer,", base * windows_dpi() // 96, "px")
 
 
-def apply_cursors(base):
-    user32.SystemParametersInfoW(0x2029, 0, ctypes.c_void_p(base), 1)  # the size slider's own call
+# What earlier versions changed for good, and the shell now does as it runs.
+SESSION = (r"HKCU|Control Panel\Cursors|", r"HKCU|Control Panel\Desktop|", r"HKCU|Software\Microsoft\Windows\DWM|", r"HKCU|Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|",
+           r"HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Accent|", r"HKCU|Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad|")
+
+
+def windows_look(reg):
+    """Gives back Windows' own colours, pointer and background, if an earlier
+    version of this installer replaced them."""
+    if not reg.restore(SESSION):
+        return
+    v = reg.read("HKCU", r"Control Panel\Cursors", "CursorBaseSize")
+    user32.SystemParametersInfoW(0x2029, 0, ctypes.c_void_p(v[0] if v else 32), 1)  # the size slider's own call
     user32.SystemParametersInfoW(0x0057, 0, None, 3)  # SPI_SETCURSORS
-
-
-def colours(reg):
-    dark = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-    for name, v in (("AppsUseLightTheme", 0), ("SystemUsesLightTheme", 0), ("EnableTransparency", 1), ("ColorPrevalence", 0)):
-        reg.put("HKCU", dark, name, v)
-    c = json.loads((HOME / ".config/quickshell/colors/Colors.json").read_text(encoding="utf-8"))
-    accent = find_accent(c)
-    r, g, b = (int(accent[i:i + 2], 16) for i in (1, 3, 5))
-    abgr = 0xFF000000 | b << 16 | g << 8 | r
-    reg.put("HKCU", r"Software\Microsoft\Windows\DWM", "AccentColor", abgr)
-    reg.put("HKCU", r"Software\Microsoft\Windows\DWM", "ColorizationColor", 0xC4000000 | r << 16 | g << 8 | b)
-    reg.put("HKCU", r"Software\Microsoft\Windows\DWM", "ColorizationAfterglow", 0xC4000000 | r << 16 | g << 8 | b)
-    menu = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"
-    shades = b"".join(bytes(max(0, min(255, round(v * k + 255 * w))) for v in (r, g, b)) + b"\0" for k, w in ((.4, .6), (.6, .4), (.8, .2), (1, 0), (.8, 0), (.6, 0), (.4, 0), (.9, .1)))
-    reg.put("HKCU", menu, "AccentPalette", shades)
-    reg.put("HKCU", menu, "AccentColorMenu", abgr)
-    reg.put("HKCU", menu, "StartColorMenu", 0xFF000000 | round(b * .8) << 16 | round(g * .8) << 8 | round(r * .8))
+    w = reg.read("HKCU", r"Control Panel\Desktop", "WallPaper")
+    user32.SystemParametersInfoW(0x0014, 0, w[0] if w else "", 3)
     out = ctypes.c_size_t()
     user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, ctypes.c_wchar_p("ImmersiveColorSet"), 2, 500, ctypes.byref(out))
-    say("dark mode, accent", accent)
-
-
-def find_accent(c):
-    for path in (("primary",), ("colors", "primary"), ("colors", "dark", "primary")):
-        v = c
-        for p in path:
-            v = v.get(p) if isinstance(v, dict) else None
-        if isinstance(v, str) and v.startswith("#") and len(v) >= 7:
-            return v[:7]
-    return "#ff5449"
-
-
-def background(reg, picture):
-    """Behind the shell's own wallpaper: seen while it starts, and after Super+M."""
-    for name, v in (("WallPaper", str(picture)), ("WallpaperStyle", "10"), ("TileWallpaper", "0")):
-        reg.put("HKCU", r"Control Panel\Desktop", name, v)
-    user32.SystemParametersInfoW(0x0014, 0, str(picture), 3)
 
 
 KNOWN = {"Desktop": "desktop", "Documents": "documents", "Downloads": "downloads", "Music": "music", "Pictures": "pictures", "Videos": "videos"}
@@ -373,9 +353,6 @@ def start_up(reg):
     # Windows holds programs back for a while after signing in.
     for name in ("StartupDelayInMSec", "WaitForIdleState"):
         reg.put("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", name, 0)
-    # Three fingers change the workspace.
-    for name in ("ThreeFingerSlideEnabled", "ThreeFingerTapEnabled"):
-        reg.put("HKCU", r"Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad", name, 0)
     apps = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Astral"
     un = f'"{APP / "python/python.exe"}" "{APP / "setup.py"}" uninstall'
     for name, v in (("DisplayName", "Astral desktop"), ("DisplayIcon", str(exe)), ("Publisher", "Astral"), ("InstallLocation", str(APP)), ("UninstallString", un), ("NoModify", 1), ("NoRepair", 1)):
@@ -515,7 +492,7 @@ def install(args):
     if args.scale:
         prefs["scale"] = args.scale
     mine.write_text(json.dumps(prefs, indent=2) + "\n", encoding="utf-8")
-    parts = [("fonts", lambda: fonts(reg)), ("pointer", lambda: cursors(reg, repo)), ("colours", lambda: colours(reg)), ("background", lambda: background(reg, picture)), ("start-up", lambda: start_up(reg))]
+    parts = [("fonts", lambda: fonts(reg)), ("Windows' look", lambda: windows_look(reg)), ("pointer", lambda: cursors(repo)), ("start-up", lambda: start_up(reg))]
     if not args.no_explorer:
         parts.append(("folder icons", lambda: explorer_icons(reg, repo)))
     if not args.no_vscode:
@@ -558,13 +535,8 @@ def uninstall(_):
             v = reg.read(*at.split("|"))
             if v:
                 ctypes.WinDLL("gdi32").RemoveFontResourceW(v[0])
+    windows_look(reg)
     reg.restore()
-    v = reg.read("HKCU", r"Control Panel\Cursors", "CursorBaseSize")
-    apply_cursors(v[0] if v else 32)
-    w = reg.read("HKCU", r"Control Panel\Desktop", "WallPaper")
-    user32.SystemParametersInfoW(0x0014, 0, w[0] if w else "", 3)
-    out = ctypes.c_size_t()
-    user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, ctypes.c_wchar_p("ImmersiveColorSet"), 2, 500, ctypes.byref(out))
     folders = BACKUP / "folders.json"
     if folders.exists():
         for ini, old in json.loads(folders.read_text(encoding="utf-8")).items():

@@ -13,7 +13,7 @@ These pictures are the Windows program, running under Wine.
 
 No Windows app can load this desktop, so this repository contains one that can. `astral.exe` runs the **same QML files** as Quickshell does on Linux and the **same `hyprland.lua`**, and tiles Windows' own windows by Hyprland's rules. It isn't a lookalike drawn again by hand. [docs/theme.md](docs/theme.md) lists every part and what does its job on Windows.
 
-> **Not yet run on real Windows.** Everything was built and tested on Linux, with the Windows programs running under Wine. What Wine can't show is [listed below](#tested-and-not-tested).
+> **Run on real Windows 11 as a trial, not yet installed there.** The desktop itself works; the installer has only been run under Wine. [What was tested](#tested-and-not-tested).
 
 ## Install
 
@@ -26,7 +26,28 @@ You need 64-bit Windows 10 (2004 or later) or 11, and about 1 GB free.
 
 The desktop starts at once, and from then on whenever you sign in.
 
-**To get Windows back at any moment: `Super+M`.** Explorer and the taskbar return until you start *Astral* from the Start menu or sign in again.
+**To get Windows back at any moment: `Super+M`.** Explorer, the taskbar and your own Windows look return until you start *Astral* from the Start menu or sign in again.
+
+## Windows' own look, while Astral runs
+
+Astral takes over when it starts and gives everything back when it stops:
+
+| Put away | Put on |
+|---|---|
+| the taskbar, the Start menu, search and the tray | dark or light mode, as the palette says |
+| widgets, quick settings, the notification centre and banners | the accent colour, which follows the wallpaper as you change it |
+| task view, virtual desktops, snapping and its layouts | the comet pointer |
+| their keys (`Win+X`, `Win+Tab`, `Ctrl+Esc`…) and 3- and 4-finger swipes | the Astral wallpaper behind the desktop, unless yours is a slideshow or Spotlight, which can't be put back once replaced |
+
+`Win+H`, `Win+K`, `Win+G`, `Win+U` and other keys Astral has no part for still reach Windows.
+
+What you had is written to `.cache\astral\windows.json` before the first change. If Astral crashes, a small second process gives Windows back and starts it again. If even that was killed, this does it by hand:
+
+```powershell
+& "$env:LOCALAPPDATA\Astral\app\astral.exe" --restore-windows
+```
+
+When you sign out with Astral set to start again, the colours stay, so the next sign-in doesn't begin in the old ones.
 
 Options, after `install.cmd`:
 
@@ -75,6 +96,8 @@ Your files sit where they do on Linux, under `C:\Users\you\.config`, and take ef
 {
   "scale": 1.6,
   "bootAnimation": true,
+  "hideWindowsUi": true,
+  "windowsTheme": true,
   "hideTitlebars": true,
   "windowOpacity": true,
   "screenEffect": true,
@@ -85,7 +108,7 @@ Your files sit where they do on Linux, under `C:\Users\you\.config`, and take ef
 }
 ```
 
-`keepTitlebar` and `floatPrograms` take program names without `.exe`; `ignoreWindows` takes window class names. `renderer` can also be `opengl`, `vulkan` or `software`, if the graphics misbehave. Set `"corners": "windows"` for Windows' own rounding, which is cheaper to draw.
+`hideWindowsUi: false` keeps the taskbar and Windows' panels, and `windowsTheme: false` keeps Windows' own colours, pointer and wallpaper; both count from the next start. `keepTitlebar` and `floatPrograms` take program names without `.exe`; `ignoreWindows` takes window class names. `renderer` can also be `opengl`, `vulkan` or `software`, if the graphics misbehave. Set `"corners": "windows"` for Windows' own rounding, which is cheaper to draw.
 
 Logs: `C:\Users\you\.cache\astral\`.
 
@@ -107,7 +130,9 @@ Windows doesn't allow these to be replaced, so they differ:
 
 Tested with the Windows programs under Wine: installing, upgrading while running and uninstalling, with the registry and files compared before and after; the boot dial, desktop, control panel, launcher, power menu, lock screen and shutdown screens; tiling and keys; changing the wallpaper with live recolouring; clipboard, screenshots and the audio visualiser. The pointer matches the Linux one pixel for pixel. Files differs from the themed Nautilus by 1.2 of 255 levels on average.
 
-**Not tested, because it needs real Windows:** transparency over Direct3D 11, screen recording, Wi-Fi and Bluetooth, media controls, brightness, unlocking with your real password, icons of Store apps, and Files' copying (it uses Explorer's engine, which Wine lacks; an older one was tested instead).
+Tested on real Windows 11, as a trial copy: the desktop, panels, tiling, keys, transparency, volume, Wi-Fi and Bluetooth state, the music widget, hiding Windows' interface, putting the look on, and getting all of it back after `Super+M` and after a crash. [WINDOWS-REPORT.md](WINDOWS-REPORT.md) has the details.
+
+**Not tested on real Windows:** installing and uninstalling, signing out and in, the lock screen and unlocking with your real password, screen recording, pairing Bluetooth devices, changing the brightness, touchpad swipes, and Files' copying.
 
 So for the first run, save your work, and remember `Super+M`. If something fails, the logs above say why.
 

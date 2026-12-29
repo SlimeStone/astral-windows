@@ -41,10 +41,11 @@ QList<QWindow *> stacking(QList<QWindow *> windows); // bottom first
 bool onlyOne(const QString &name, int waitMs); // false: another process has the name
 double earlyScale(double wanted);        // before Qt starts; 0 = work it out
 int watchdog(unsigned pid);
+int restoreEverything();                 // after a shell that was killed
 bool freshLogin();                       // the first start since signing in
 void leaveSession(const QString &how);   // shutdown reboot logoff suspend hibernate lock
 void startup();                          // once, in the shell instance
-void shutdownCleanup();
+void shutdownCleanup(bool signingOut = false);
 
 struct Battery { bool present = false; double level = 1; int state = 0; double rate = 0, energy = 0, capacity = 0, design = 0; qint64 toEmpty = 0, toFull = 0; };
 Battery battery();
@@ -99,6 +100,11 @@ void startWinRt();
 void startTray();
 void stopTray();
 void yieldTop(bool fullscreen);
+// Windows' look and interface, put away while the shell runs (look_win.cpp).
+void takeWindows();
+void giveWindowsBack(bool look);         // look = false: keep the colours, the shell comes back at the next sign-in
+bool windowsUiHidden();
+bool startsWithWindows();
 #endif
 
 class Bus : public QObject {

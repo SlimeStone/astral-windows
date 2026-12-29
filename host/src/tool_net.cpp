@@ -289,8 +289,9 @@ int nmcli(const Args &in)
         listen();
         HANDLE n = nullptr;
         NotifyIpInterfaceChange(AF_UNSPEC, changed, nullptr, FALSE, &n);
+        const HANDLE parent = parentProcess(), either[2] = {s_event, parent};
         for (;;) {
-            WaitForSingleObject(s_event, INFINITE);
+            if (WaitForMultipleObjects(parent ? 2 : 1, either, FALSE, INFINITE) != WAIT_OBJECT_0) return 0;
             Sleep(150); // several come at once
             ResetEvent(s_event);
             if (puts("network changed") < 0 || fflush(stdout)) return 0;

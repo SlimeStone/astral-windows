@@ -10,6 +10,7 @@ std::string json(const std::string &s);
 std::string unjson(const std::string &reply, const char *key); // a string field of a flat object
 bool askHost(const std::string &what, const Args &args, std::string *out, const std::string &data = {}); // false: no shell, or it said no
 std::string env(const char *name);
+HANDLE parentProcess(); // to wait for: helpers that run for ever go with the shell, even a killed one
 std::string home();
 std::string nativePath(std::string p);
 void copyImage(const std::wstring &file);

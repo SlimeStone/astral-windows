@@ -4,6 +4,7 @@
 //   astral -p <file>             another root, e.g. Lock.qml
 //   astral --splash <kind>       the boot or shutdown animation on its own
 //   astral --watchdog <pid>      (Windows) locks the PC if the lock screen dies
+//   astral --restore-windows     (Windows) undoes what a killed shell left changed
 #include "core.h"
 #include "icons.h"
 #include "io.h"
@@ -348,6 +349,8 @@ int main(int argc, char **argv)
 #ifdef Q_OS_WIN
         else if (a == "--watchdog" && i + 1 < argc)
             return platform::watchdog(QByteArray(argv[++i]).toUInt());
+        else if (a == "--restore-windows")
+            return platform::restoreEverything();
 #endif
     }
     QStringList folders;

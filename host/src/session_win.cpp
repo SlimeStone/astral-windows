@@ -79,6 +79,10 @@ static void spawnGuard(const wchar_t *role)
     }
     SetEnvironmentVariableW(L"ASTRAL_GUARD", nullptr);
 }
+bool startsWithWindows()
+{
+    return RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", L"Astral", RRF_RT_ANY, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+}
 void startGuard() { spawnGuard(L"shell"); }
 void markClean() { if (s_clean) SetEvent(s_clean); }
 
@@ -101,24 +105,32 @@ int watchdog(unsigned pid)
     if (meant) return 0;
     allowWinL(true);
     restoreWindows();
-    for (const wchar_t *cls : {L"Shell_TrayWnd", L"Shell_SecondaryTrayWnd"})
-        for (HWND h = nullptr; (h = FindWindowExW(nullptr, h, cls, nullptr));) ShowWindow(h, SW_SHOWNA);
+    giveWindowsBack(false); // the taskbar at once; the colours only if we give up
     // Start it again, but not for ever.
     HKEY k = nullptr;
     DWORD state[2] = {0, 0}, size = sizeof state;
     const DWORD now = DWORD(GetTickCount64() / 1000);
-    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Astral", 0, nullptr, 0, KEY_ALL_ACCESS, nullptr, &k, nullptr) != ERROR_SUCCESS) return 0;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Astral", 0, nullptr, 0, KEY_ALL_ACCESS, nullptr, &k, nullptr) != ERROR_SUCCESS) { giveWindowsBack(true); return 0; }
     RegQueryValueExW(k, L"Crashes", nullptr, nullptr, reinterpret_cast<BYTE *>(state), &size);
     if (now - state[0] > 120) { state[0] = now; state[1] = 0; }
     ++state[1];
     RegSetValueExW(k, L"Crashes", 0, REG_BINARY, reinterpret_cast<const BYTE *>(state), sizeof state);
     RegCloseKey(k);
-    if (state[1] > 3) return 0;
+    if (state[1] > 3) { giveWindowsBack(true); return 0; }
     std::wstring cmd = L"\"" + selfPath() + L"\"";
     STARTUPINFOW si{};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi{};
-    CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi);
+    if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) giveWindowsBack(true);
+    return 0;
+}
+
+int restoreEverything()
+{
+    if (const HWND h = FindWindowW(L"AstralMessages", nullptr)) { qWarning() << "the shell is running" << h; return 1; }
+    allowWinL(true);
+    restoreWindows();
+    giveWindowsBack(true);
     return 0;
 }
 

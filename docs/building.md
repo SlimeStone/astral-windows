@@ -1,6 +1,6 @@
 # Building
 
-Everything is cross-built on Linux.
+Everything can be cross-built on Linux. The programs also build on Windows itself.
 
 ```
 host/      the program: Quickshell's modules, Hyprland's tiling, Files, the splash screens and the command-line tools, on Qt 6
@@ -33,5 +33,20 @@ python3 tools/package.py --build build/win --qt … --llvm … --busybox busybox
   --matugen matugen.exe --jq jq-windows-amd64.exe --python python-3.13.1-embed-amd64.zip \
   --out build/Astral --zip dist/astral-windows-x64.zip
 ```
+
+**The same on Windows**
+
+Nothing has to be installed: unpack [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases) (20261215, ucrt-x86_64), CMake, Ninja and the `Microsoft.Windows.CppWinRT` package, and Qt 6.12.1's `qtbase`, `qtdeclarative`, `qtsvg` and `qtshadertools` for `win64_llvm_mingw` into one folder. Put llvm-mingw's, Ninja's and Qt's `bin` on `PATH`, then:
+
+```powershell
+cppwinrt.exe -in local -out build/winrt
+cmake -S host -B build/win -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=x86_64-w64-mingw32-clang -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++ -DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres -DCMAKE_PREFIX_PATH=<Qt> -DCPPWINRT_INCLUDE=build/winrt
+ninja -C build/win
+python tools/repack.py --build build/win
+```
+
+`repack.py` puts the new programs and the installer's scripts into the existing zip.
+
+**Trying a build without installing it:** `ASTRAL_HOME` points it at a copy of `home/`, `ASTRAL_DRY_RUN` keeps the power buttons from working, `ASTRAL_KEEP_TASKBAR` leaves Windows' interface alone and `ASTRAL_KEEP_LOOK` its colours, pointer and wallpaper.
 
 `host/` also builds as a Linux program, with the Windows parts stubbed, which is the quick way to work on the QML side.
