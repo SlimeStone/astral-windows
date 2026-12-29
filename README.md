@@ -26,7 +26,18 @@ You need 64-bit Windows 10 (2004 or later) or 11, and about 1 GB free.
 
 The desktop starts at once, and from then on whenever you sign in.
 
-**To get Windows back at any moment: `Super+M`.** Explorer, the taskbar and your own Windows look return until you start *Astral* from the Start menu or sign in again.
+**To get Windows back at any moment: `Super+M`.** Explorer, the taskbar and your own Windows look return until you turn it on again in *Astral Control* or sign in again.
+
+## Astral Control
+
+![Astral Control](docs/control.jpg)
+
+*Astral Control* in the Start menu turns the desktop on and off, and has the themes.
+
+- **The star** turns Astral on, and gives Windows back. If the desktop ever hangs, it offers to end it and puts Windows right.
+- **Themes**: 17 come with it, each with its own bar, windows, clock, widgets, lock screen, colours and wallpaper. They change over while the desktop runs, and can be picked while it's off too. *Keep my wallpaper* colours them from yours.
+- **More themes** are folders: drop one, or a zip of it, on the window, and it's there. [docs/themes.md](docs/themes.md) shows how to make one.
+- Whether Astral starts with Windows, hides the taskbar and restyles Windows is set there as well.
 
 ## Windows' own look, while Astral runs
 
@@ -131,6 +142,8 @@ Windows doesn't allow these to be replaced, so they differ:
 Tested with the Windows programs under Wine: installing, upgrading while running and uninstalling, with the registry and files compared before and after; the boot dial, desktop, control panel, launcher, power menu, lock screen and shutdown screens; tiling and keys; changing the wallpaper with live recolouring; clipboard, screenshots and the audio visualiser. The pointer matches the Linux one pixel for pixel. Files differs from the themed Nautilus by 1.2 of 255 levels on average.
 
 Tested on real Windows 11, as a trial copy: the desktop, panels, tiling, keys, transparency, volume, Wi-Fi and Bluetooth state, the music widget, hiding Windows' interface, putting the look on, and getting all of it back after `Super+M` and after a crash. [WINDOWS-REPORT.md](WINDOWS-REPORT.md) has the details.
+
+Astral Control was tested the same way: on and off, a desktop that hangs, changing themes on and off, adding themes, and themes with mistakes in them.
 
 **Not tested on real Windows:** installing and uninstalling, signing out and in, the lock screen and unlocking with your real password, screen recording, pairing Bluetooth devices, changing the brightness, touchpad swipes, and Files' copying.
 

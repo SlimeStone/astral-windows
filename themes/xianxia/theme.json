@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Cave Abode",
+  "tagline": "Ink-wash cultivation desktop",
+  "description": "A cultivator's cave abode: mist and ink gathering over the wallpaper, seal-cut serif tags on the bar, windows lit by a spirit glow, and a hanging-scroll clock that tells the double-hour (shichen) and your cultivation realm.",
+  "author": "Astral",
+  "icon": "landscape",
+  "font": "Noto Serif",
+  "accent": "#a9c8ff",
+  "style": "xianxia",
+  "lock": "xianxia",
+  "effect": "subtle",
+  "wallpaper": "astral.png",
+  "mode": "dark",
+  "scheme": "tonal-spot",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 8
+}

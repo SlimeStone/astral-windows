@@ -2,9 +2,11 @@
 //
 //   astral                       the shell (~/.config/quickshell/shell.qml)
 //   astral -p <file>             another root, e.g. Lock.qml
+//   astral --control             Astral Control: on, off, and themes
 //   astral --splash <kind>       the boot or shutdown animation on its own
 //   astral --watchdog <pid>      (Windows) locks the PC if the lock screen dies
 //   astral --restore-windows     (Windows) undoes what a killed shell left changed
+#include "control.h"
 #include "core.h"
 #include "icons.h"
 #include "io.h"
@@ -31,6 +33,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
+#include <QLocalSocket>
 #include <QPalette>
 #include <QQmlApplicationEngine>
 #include <QQmlAbstractUrlInterceptor>
@@ -212,6 +215,7 @@ static QByteArray answer(const QJsonObject &q)
         platform::launchApp(args.value(0));
     } else if (what == "leave") { // shutdown reboot logoff suspend
         splash::leave(args.value(0));
+    } else if (what == "status") { // answered at all: it's up
     } else if (what == "quit") {
         QMetaObject::invokeMethod(qApp, &QCoreApplication::quit, Qt::QueuedConnection);
     } else {
@@ -221,7 +225,7 @@ static QByteArray answer(const QJsonObject &q)
     return QJsonDocument(QJsonObject{{"ok", ok}, {"out", out}}).toJson(QJsonDocument::Compact) + "\n";
 }
 
-static QLocalServer *serve(const QString &name, QObject *parent)
+static QLocalServer *serve(const QString &name, QObject *parent, QByteArray (*reply)(const QJsonObject &) = answer)
 {
     auto *server = new QLocalServer(parent);
     server->setSocketOptions(QLocalServer::UserAccessOption);
@@ -230,13 +234,13 @@ static QLocalServer *serve(const QString &name, QObject *parent)
         qWarning() << "no request server:" << server->errorString();
         return server;
     }
-    QObject::connect(server, &QLocalServer::newConnection, server, [server] {
+    QObject::connect(server, &QLocalServer::newConnection, server, [server, reply] {
         while (QLocalSocket *s = server->nextPendingConnection()) {
             QObject::connect(s, &QLocalSocket::disconnected, s, &QObject::deleteLater);
-            auto handle = [s] {
+            auto handle = [s, reply] {
                 while (s->canReadLine()) {
                     const QByteArray line = s->readLine();
-                    s->write(answer(QJsonDocument::fromJson(line).object()));
+                    s->write(reply(QJsonDocument::fromJson(line).object()));
                     s->flush();
                     s->disconnectFromServer();
                 }
@@ -354,7 +358,8 @@ int main(int argc, char **argv)
 #endif
     }
     QStringList folders;
-    const bool manager = QFileInfo(QString::fromLocal8Bit(argv[0])).completeBaseName().compare("files", Qt::CaseInsensitive) == 0 || (argc > 1 && !strcmp(argv[1], "--files"));
+    const auto called = [&](const char *name, const char *option) { return QFileInfo(QString::fromLocal8Bit(argv[0])).completeBaseName().compare(QLatin1String(name), Qt::CaseInsensitive) == 0 || (argc > 1 && !strcmp(argv[1], option)); };
+    const bool manager = called("files", "--files"), controls = called("astral-control", "--control");
     if (!root.isEmpty())
         root = paths::toNative(root);
     lockRole = QFileInfo(root).fileName() == "Lock.qml";
@@ -385,7 +390,19 @@ int main(int argc, char **argv)
     app.setQuitOnLastWindowClosed(false);
     QThreadPool::globalInstance()->setMaxThreadCount(qMax(8, QThread::idealThreadCount()));
     QDir().mkpath(paths::cacheDir() + "/astral");
-    s_log.setFileName(paths::cacheDir() + "/astral/" + (lockRole ? "lock.log" : manager ? "files.log" : splashKind.isEmpty() ? root.isEmpty() ? "shell.log" : "extra.log" : "splash.log"));
+    if (controls) { // before the log is opened: it belongs to the one that runs
+        const QString name = paths::pipeName("control");
+        if (!platform::onlyOne(name, 100)) { // the one there is comes to the front
+#ifdef Q_OS_WIN
+            AllowSetForegroundWindow(ASFW_ANY);
+#endif
+            QLocalSocket s;
+            s.connectToServer(name);
+            if (s.waitForConnected(2000)) { s.write("{}\n"); s.waitForReadyRead(3000); }
+            return 0;
+        }
+    }
+    s_log.setFileName(paths::cacheDir() + "/astral/" + (lockRole ? "lock.log" : manager ? "files.log" : controls ? "control.log" : splashKind.isEmpty() ? root.isEmpty() ? "shell.log" : "extra.log" : "splash.log"));
     if (!s_log.open(QIODevice::WriteOnly | QIODevice::Truncate)) {}
     qInstallMessageHandler(logTo);
 
@@ -399,6 +416,10 @@ int main(int argc, char **argv)
     if (manager) {
         for (const QString &a : app.arguments().mid(1)) if (!a.startsWith("--")) folders << a;
         return files::run(app, folders);
+    }
+    if (controls) {
+        serve(paths::pipeName("control"), &app, [](const QJsonObject &) { return control::show(); });
+        return control::run(app);
     }
 
     const QString file = root.isEmpty() ? paths::configDir() + "/shell.qml"

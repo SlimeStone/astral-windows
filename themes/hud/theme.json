@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "HUD",
+  "tagline": "Arcade HUD desktop",
+  "description": "Your desktop as a game HUD: sharp windows with an accent glow on the focused one, a chamfered HUD bar, a dot grid and corner brackets over the wallpaper, a stage clock and your player level.",
+  "author": "Astral",
+  "icon": "sports_esports",
+  "font": "JetBrainsMono Nerd Font",
+  "accent": "#59d4fe",
+  "style": "hud",
+  "lock": "arcade",
+  "effect": "subtle",
+  "wallpaper": "wall1.png",
+  "mode": "dark",
+  "scheme": "vibrant",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 7
+}

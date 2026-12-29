@@ -189,6 +189,29 @@ keyboard at that moment. 14 of 14 presses worked afterwards.
 Read from the code, not run. Known folders keep a read-only attribute, a slideshow or
 Spotlight background doesn't come back as one, and the VS Code icon extension stays.
 
+## Third round: Astral Control
+
+Run as a trial copy on the same PC, driven through Windows' accessibility interface, with
+68 Windows settings compared before and after.
+
+| Checked | Result |
+|---|---|
+| Turning on and off from the app, three times | passed; 0 of 68 settings differ afterwards |
+| Quitting the desktop some other way | passed; the app shows it |
+| A desktop that hangs (its process was frozen) | passed; after 15 s the app offers to end it, and 0 settings differ afterwards |
+| Changing themes while off | passed, 1 to 3 s |
+| Changing themes while on | passed, about 2 s, with bar, windows and Windows' accent colour |
+| A theme's folder appearing while the app runs | passed, under 1 s |
+| Themes with mistakes: broken JSON, a picture outside the folder, a newer format, an unknown style | passed; refused, with the reason |
+| Adding a zip | passed; a program planted in it was left out |
+| Keep my wallpaper, a light theme, exact colours, a small window, a second start | passed |
+| Start with Windows | passed; the registry entry appears and goes |
+
+Not tested: removing a theme, dropping one on the window, the Start menu entry, and keyboard-only use.
+
+Starting took 8 to 20 s. Once, right after the desktop's process was frozen, other programs that
+ask Windows about every window waited for it too, until it was ended.
+
 ## Next
 
 Install, and check what the second round lists as not tested.

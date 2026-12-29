@@ -442,7 +442,7 @@ public:
         if (GetPropW(h, PROP_GLASS)) { m->layeredByUs = true; m->alpha = -1; }
         const LONG_PTR st = before ? LONG_PTR(before) : GetWindowLongPtrW(h, GWL_STYLE), ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
         w.resizable = st & WS_THICKFRAME;
-        w.floating = !w.resizable || GetWindow(h, GW_OWNER) || cls == "#32770" || (ex & WS_EX_TOPMOST) || (ex & WS_EX_DLGMODALFRAME) || cls == "OperationStatusWindow" || g_opt.floating.contains(w.exe.toLower());
+        w.floating = !w.resizable || GetWindow(h, GW_OWNER) || cls == "#32770" || (ex & WS_EX_TOPMOST) || (ex & WS_EX_DLGMODALFRAME) || cls == "OperationStatusWindow" || w.exe.compare(u"astral-control", Qt::CaseInsensitive) == 0 || g_opt.floating.contains(w.exe.toLower());
         w.minimized = IsIconic(h);
         WINDOWPLACEMENT wp{};
         wp.length = sizeof wp;

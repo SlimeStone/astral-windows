@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Astral",
+  "tagline": "Deep-space desktop",
+  "description": "Space over your wallpaper: a still starfield and nebula in your colours, rounded windows with a soft nebula glow, hairline pills on the bar, and an orbital clock.",
+  "author": "Astral",
+  "icon": "rocket_launch",
+  "font": "Orbitron",
+  "accent": "#ff5247",
+  "style": "cosmos",
+  "lock": "cosmos",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-4om76m-red.jpg",
+  "mode": "dark",
+  "scheme": "smart",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 1
+}

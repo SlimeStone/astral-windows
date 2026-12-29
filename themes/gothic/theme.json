@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Cathedral",
+  "tagline": "Gothic stained-glass desktop",
+  "description": "A cathedral at vespers: your wallpaper's colours as stained glass, shafts of coloured light and drifting dust over the wallpaper, windows leaded in two jewel tones, cusped blackletter tags on the bar, and a rose-window clock that keeps the canonical hours.",
+  "author": "Astral",
+  "icon": "church",
+  "font": "Pirata One",
+  "accent": "#4d80df",
+  "style": "gothic",
+  "lock": "gothic",
+  "effect": "subtle",
+  "wallpaper": "astral.png",
+  "mode": "dark",
+  "scheme": "content",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 4
+}

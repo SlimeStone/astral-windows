@@ -674,7 +674,8 @@ void Wm::arrange(bool animated)
                 else if (w->fullscreen == 1) r = area.adjusted(gout + b, gout + b, -gout - b, -gout - b);
                 r = QRectF(qRound(r.x()), qRound(r.y()), qRound(r.width()), qRound(r.height()));
                 const bool active = w->id == m_focused;
-                const double alpha = w->fullscreen == 2 ? opt("decoration:fullscreen_opacity", 1).toDouble()
+                const double alpha = w->exe.compare(QLatin1String("astral-control"), Qt::CaseInsensitive) == 0 ? 1 // it shows pictures of desktops: nothing should shine through
+                         : w->fullscreen == 2 ? opt("decoration:fullscreen_opacity", 1).toDouble()
                     : active ? (w->opacityActive >= 0 ? w->opacityActive : opt("decoration:active_opacity", 1).toDouble())
                              : (w->opacityInactive >= 0 ? w->opacityInactive : opt("decoration:inactive_opacity", 1).toDouble());
                 const bool show = visible || w->pinned;

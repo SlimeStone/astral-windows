@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Abyss",
+  "tagline": "Deep-sea submarine desktop",
+  "description": "The deep, as deep as the hour: your wallpaper sunk under water, sunlit at noon and down in the trenches by midnight, with caustics, marine snow and bioluminescence in its colours; backlit instrument tags on the bar and a dive-watch clock.",
+  "author": "Astral",
+  "icon": "scuba_diving",
+  "font": "B612",
+  "accent": "#67b1eb",
+  "style": "abyss",
+  "lock": "abyss",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-n67rkq.png",
+  "mode": "dark",
+  "scheme": "smart",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 3
+}

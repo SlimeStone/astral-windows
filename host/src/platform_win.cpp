@@ -383,6 +383,12 @@ bool onlyOne(const QString &name, int waitMs)
     const DWORD r = m ? WaitForSingleObject(m, DWORD(waitMs)) : WAIT_FAILED;
     return r == WAIT_OBJECT_0 || r == WAIT_ABANDONED;
 }
+bool nameHeld(const QString &name)
+{
+    const HANDLE m = OpenMutexW(SYNCHRONIZE, FALSE, LPCWSTR(("Local\\" + name).utf16()));
+    if (m) CloseHandle(m);
+    return m;
+}
 QList<QWindow *> stacking(QList<QWindow *> windows)
 {
     QList<HWND> z;
@@ -404,6 +410,7 @@ bool clipboardPrivate()
 }
 QString userName()
 {
+    if (qEnvironmentVariableIsSet("ASTRAL_ANONYMOUS")) return u"astral"_s; // for pictures others will see (tools/previews.py)
     wchar_t b[257]; DWORD n = 257;
     return GetUserNameW(b, &n) ? fromW(b) : u"user"_s;
 }
@@ -551,7 +558,7 @@ bool virtualFile(const QString &path, QByteArray *out)
     if (path == "/etc/hostname") {
         wchar_t b[256]; DWORD n = 256;
         GetComputerNameExW(ComputerNameDnsHostname, b, &n);
-        *out = fromW(b).toUtf8() + "\n";
+        *out = (qEnvironmentVariableIsSet("ASTRAL_ANONYMOUS") ? QByteArray("astral") : fromW(b).toUtf8()) + "\n";
         return true;
     }
     if (path.startsWith("/sys/class/backlight/")) {

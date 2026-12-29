@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Wabi-sabi",
+  "tagline": "Traditional Japanese desktop",
+  "description": "The beauty of the imperfect and the passing: your wallpaper's colours as muted Edo tones, washi paper and a seam of kintsugi gold over the wallpaper, pebble-shaped tags in Mincho type, and an ensō clock that keeps the old calendar and its 72 micro-seasons.",
+  "author": "Astral",
+  "icon": "brush",
+  "font": "Yuji Syuku",
+  "accent": "#c08a9a",
+  "style": "wabisabi",
+  "lock": "wabisabi",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-4om76m.jpg",
+  "mode": "dark",
+  "scheme": "tonal-spot",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 14
+}

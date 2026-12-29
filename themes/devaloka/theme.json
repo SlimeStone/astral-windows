@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Devaloka",
+  "tagline": "Indian mythology desktop",
+  "description": "The realm of the devas in marigold gold, your wallpaper's colour beside it as a painter's pigment: a small yantra seal with today's panchang in the corner, temple-border tags on the bar, and a Konark sun-wheel clock.",
+  "author": "Astral",
+  "icon": "temple_hindu",
+  "font": "Eczar",
+  "accent": "#e4ab4c",
+  "style": "devaloka",
+  "lock": "devaloka",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-y86gzx.jpg",
+  "mode": "dark",
+  "scheme": "vibrant",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 16
+}

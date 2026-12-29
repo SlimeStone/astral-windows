@@ -1,0 +1,7 @@
+module AstralControl
+singleton Look 1.0 Look.qml
+Orbit 1.0 Orbit.qml
+ThemeCard 1.0 ThemeCard.qml
+Toggle 1.0 Toggle.qml
+Action 1.0 Action.qml
+Glyph 1.0 Glyph.qml

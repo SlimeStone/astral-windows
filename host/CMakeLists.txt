@@ -19,7 +19,7 @@ target_include_directories(lua54 PUBLIC ${LUA_SRC})
 set_target_properties(lua54 PROPERTIES AUTOMOC OFF)
 
 set(SRC src/main.cpp src/core.cpp src/io.cpp src/icons.cpp src/paths.cpp src/window.cpp src/wm.cpp src/wm_lua.cpp
-        src/services.cpp src/splash.cpp src/files.cpp src/platform.h astral.qrc)
+        src/services.cpp src/splash.cpp src/files.cpp src/control.cpp src/platform.h astral.qrc)
 if(WIN32)
   list(APPEND SRC src/platform_win.cpp src/audio_win.cpp src/winrt_win.cpp src/tray_win.cpp src/session_win.cpp src/look_win.cpp src/wm_win.cpp src/astral.rc)
 else()

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Broadsheet",
+  "tagline": "Newsprint desktop",
+  "description": "The morning paper: your wallpaper printed in halftone on newsprint, windows cut out like clippings with hard offset shadows, ruled small-caps tags on the bar, desktop widgets as clippings of newsprint, cut or torn out and taped up with the back page showing through, and a front-page clock that knows which edition is on the street.",
+  "author": "Astral",
+  "icon": "newspaper",
+  "font": "Old Standard TT",
+  "accent": "#5d92d7",
+  "style": "newspaper",
+  "lock": "newspaper",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-y86gzx.jpg",
+  "mode": "dark",
+  "scheme": "neutral",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 10
+}

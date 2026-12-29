@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Grimoire",
+  "tagline": "Dark-magic desktop",
+  "description": "A necromancer's grimoire by candlelight: your wallpaper's colour as witchfire (embers, when it has none) against bone and ink, ash drifting over the wallpaper with a black candle burning down as your battery and the moon keeping its phase in the corner, thorned tags in Metamorphous on the bar, and a clock that keeps the hours of the planets, as the old books of magic reckon them.",
+  "author": "Astral",
+  "icon": "candle",
+  "font": "Metamorphous",
+  "accent": "#e95393",
+  "style": "grimoire",
+  "lock": "grimoire",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-4om76m.jpg",
+  "mode": "dark",
+  "scheme": "content",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 13
+}

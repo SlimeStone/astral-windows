@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Observatory",
+  "tagline": "Ancient observatory desktop",
+  "description": "A night at the old observatory: engraved brass with your wallpaper's colour as the enamel of the sky, the real sky over the wallpaper as a copperplate star chart facing the meridian (the stars where they stand right now, with the Moon and the planets among them), graduated tags in Fell type on the bar, and an astrolabe clock whose rete turns with the stars.",
+  "author": "Astral",
+  "icon": "explore",
+  "font": "IM FELL English SC",
+  "accent": "#caab73",
+  "style": "observatory",
+  "lock": "observatory",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-n67rkq.png",
+  "mode": "dark",
+  "scheme": "smart",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 9
+}

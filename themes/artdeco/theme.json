@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Art Deco",
+  "tagline": "Jazz Age skyline desktop",
+  "description": "The machine age in black lacquer and gold: your wallpaper's colour set as a jewel in gilt, windows framed in a gold hairline, stepped-corner tags in spaced capitals, a sunburst and a stepped gilt frame over the wallpaper, the floor you've risen to, and an elevator-dial clock.",
+  "author": "Astral",
+  "icon": "apartment",
+  "font": "Poiret One",
+  "accent": "#d6b873",
+  "style": "artdeco",
+  "lock": "artdeco",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-y86gzx.jpg",
+  "mode": "dark",
+  "scheme": "smart",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 5
+}

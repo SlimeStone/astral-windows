@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Mainframe",
+  "tagline": "Phosphor terminal desktop",
+  "description": "A mainframe console in your accent colour: square windows with a faint phosphor halo, a boxed monospace bar, scanlines and a console frame over the wallpaper, and a shell-prompt clock.",
+  "author": "Astral",
+  "icon": "terminal",
+  "font": "Iosevka Nerd Font",
+  "accent": "#b9c7e1",
+  "style": "terminal",
+  "lock": "terminal",
+  "effect": "subtle",
+  "wallpaper": "wall0.png",
+  "mode": "dark",
+  "scheme": "fidelity",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 12
+}

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Siege",
+  "tagline": "Medieval war desktop",
+  "description": "A castle at war: your wallpaper's colour as a heraldic tincture beside burnished steel, your coat of arms and the day of the siege in the corner, smoke and embers, crenellated tags on the bar, and a sword-and-buckler clock.",
+  "author": "Astral",
+  "icon": "swords",
+  "font": "Germania One",
+  "accent": "#c56c9e",
+  "style": "siege",
+  "lock": "siege",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-4om76m.jpg",
+  "mode": "dark",
+  "scheme": "smart",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 15
+}

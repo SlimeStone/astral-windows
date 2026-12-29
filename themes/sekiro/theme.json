@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Sekiro",
+  "tagline": "Shinobi desktop",
+  "description": "Ashina at dusk, after Sekiro: the red of a deathblow beside your wallpaper's colour as the season, the shinobi's HUD in the corners (resurrection nodes, your battery as vitality, the idol you rest at), posture-gauge tags on the bar, and a clock whose posture fills as the hour runs out.",
+  "author": "Astral",
+  "icon": "sports_martial_arts",
+  "font": "Zen Antique",
+  "accent": "#e73336",
+  "style": "sekiro",
+  "lock": "sekiro",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-4om76m-red.jpg",
+  "mode": "dark",
+  "scheme": "content",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 6
+}

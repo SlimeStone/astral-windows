@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Neon Noir",
+  "tagline": "Cyberpunk city desktop",
+  "description": "A rain-slick city at night: your wallpaper's colours pushed to glowing neon, windows edged in a neon duotone, cut-corner tags on the bar, rain and a katakana sign over the wallpaper, your street cred, and a glitching neon-sign clock.",
+  "author": "Astral",
+  "icon": "location_city",
+  "font": "Michroma",
+  "accent": "#407dfc",
+  "style": "cyberpunk",
+  "lock": "cyberpunk",
+  "effect": "subtle",
+  "wallpaper": "astral.png",
+  "mode": "dark",
+  "scheme": "vibrant",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 2
+}

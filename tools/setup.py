@@ -223,13 +223,20 @@ def stop(_=None):
 
 def link_tools():
     links = [(APP / "bin/astral-tool.exe", APP / "bin" / (n + ".exe")) for n in (APP / "bin/names.txt").read_text().split()]
-    for main, to in [*links, (APP / "astral.exe", APP / "files.exe")]:  # one program, many names
+    for main, to in [*links, (APP / "astral.exe", APP / "files.exe"), (APP / "astral.exe", APP / "astral-control.exe")]:  # one program, many names
         if to.exists():
             to.unlink()
         try:
             os.link(main, to)
         except OSError:  # not NTFS
             shutil.copyfile(main, to)
+
+
+def themes(repo):
+    """The themes Astral Control offers; the user's own are in ~/.config/astral/themes."""
+    shutil.rmtree(APP / "themes", ignore_errors=True)
+    shutil.copytree(repo / "themes", APP / "themes")
+    say(len(list((APP / "themes").glob("*/theme.json"))), "themes")
 
 
 FONTS = {"JetBrainsMonoNerdFont-Regular": "JetBrainsMono NF Regular", "JetBrainsMonoNerdFont-Bold": "JetBrainsMono NF Bold", "JetBrainsMonoNerdFont-Italic": "JetBrainsMono NF Italic",
@@ -361,7 +368,8 @@ def start_up(reg):
     menu.mkdir(parents=True, exist_ok=True)
     tool("shortcut", menu / "Astral.lnk", exe, "", exe)
     tool("shortcut", menu / "Astral Files.lnk", APP / "files.exe", "", ROOT / "icons/folder.ico")
-    say("starts when you sign in; Astral in the Start menu starts it by hand")
+    tool("shortcut", menu / "Astral Control.lnk", APP / "astral-control.exe", "", exe)
+    say("starts when you sign in; Astral Control in the Start menu turns it on and off, and has the themes")
 
 
 def shell_env():
@@ -486,6 +494,7 @@ def install(args):
     link_tools()
     shutil.copytree(repo / "system/icons", ROOT / "icons", dirs_exist_ok=True)
     copy_home(repo / "home", args.reset)
+    themes(repo)
     picture = wallpaper_links()
     mine = HOME / ".config/astral/astral.json"
     prefs = json.loads(mine.read_text(encoding="utf-8")) if mine.exists() else {}
@@ -515,7 +524,7 @@ def install(args):
     if not args.no_start:
         # By way of Explorer, so that it runs as you even from an administrator's window.
         subprocess.Popen(["explorer.exe", str(APP / "astral.exe")])
-    print("\n  Done." + (" Without: " + ", ".join(failed) + "." if failed else "") + "\n  Super+M quits the shell and gives Windows back; uninstall.cmd undoes everything.\n")
+    print("\n  Done." + (" Without: " + ", ".join(failed) + "." if failed else "") + "\n  Astral Control turns the desktop on and off (so does Super+M, off); uninstall.cmd undoes everything.\n")
     return 1 if failed else 0
 
 
@@ -552,12 +561,12 @@ def uninstall(_):
             f.unlink()
         except OSError:  # in use until you sign out
             pass
-    for n in ("Astral.lnk", "Astral Files.lnk"):
+    for n in ("Astral.lnk", "Astral Files.lnk", "Astral Control.lnk"):
         (Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs" / n).unlink(missing_ok=True)
     shutil.rmtree(Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows Terminal/Fragments/Astral", ignore_errors=True)
     refresh()
     compiled = Path(os.environ["LOCALAPPDATA"]) / "quickshell"  # Qt's cache of the shell's QML
-    for d in ("astral", "files"):
+    for d in ("astral", "files", "astral-control"):
         shutil.rmtree(compiled / d, ignore_errors=True)
     if compiled.exists() and not any(compiled.iterdir()):
         compiled.rmdir()
@@ -593,7 +602,8 @@ def remove_files():
     for q in (HOME / ".config/quickshell").rglob("qmldir") if (HOME / ".config/quickshell").exists() else ():
         q.unlink()
         dirs.update(q.parents)
-    (HOME / ".config/astral/astral.json").unlink(missing_ok=True)
+    for f in ("astral.json", "theme.json"):
+        (HOME / ".config/astral" / f).unlink(missing_ok=True)
     for d in sorted((d for d in dirs if HOME in d.parents), key=lambda d: -len(d.parts)):
         try:
             d.rmdir()  # only if empty

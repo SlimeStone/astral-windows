@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Wasteland",
+  "tagline": "Post-apocalyptic desktop",
+  "description": "After the fall: your wallpaper's colours as weathered paint under a sky of dust, riveted scrap-metal tags stencilled on the bar, rust, grit and hazard tape over the wallpaper, widgets bolted to salvaged plates, and a survival clock that counts the days without incident.",
+  "author": "Astral",
+  "icon": "skull",
+  "font": "Big Shoulders Stencil",
+  "accent": "#7a8ea7",
+  "style": "wasteland",
+  "lock": "wasteland",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-y86gzx.jpg",
+  "mode": "dark",
+  "scheme": "tonal-spot",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 17
+}

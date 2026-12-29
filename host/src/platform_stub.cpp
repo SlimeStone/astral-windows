@@ -49,6 +49,7 @@ QImage appIcon(const QString &, int) { return {}; }
 void engageLockGuard(bool) {}
 bool verifyPassword(const QString &p, QString *) { return p == "test"; }
 qint64 idleMs() { static QElapsedTimer t = [] { QElapsedTimer e; e.start(); return e; }(); return t.elapsed(); }
+bool nameHeld(const QString &name) { QLockFile l(QDir::tempPath() + "/" + name + ".lock"); return !l.tryLock(0); }
 bool onlyOne(const QString &name, int waitMs) { static QLockFile l(QDir::tempPath() + "/" + name + ".lock"); l.setStaleLockTime(0); return l.tryLock(waitMs); }
 QList<QWindow *> stacking(QList<QWindow *> windows) { return windows; }
 bool clipboardPrivate() { return false; }

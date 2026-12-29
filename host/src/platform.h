@@ -39,6 +39,7 @@ QString userName();
 bool clipboardPrivate();
 QList<QWindow *> stacking(QList<QWindow *> windows); // bottom first
 bool onlyOne(const QString &name, int waitMs); // false: another process has the name
+bool nameHeld(const QString &name);      // a running process has it
 double earlyScale(double wanted);        // before Qt starts; 0 = work it out
 int watchdog(unsigned pid);
 int restoreEverything();                 // after a shell that was killed

@@ -3,6 +3,14 @@
   <file>qml/Quickshell/Widgets/qmldir</file>
   <file>qml/QtCore/qmldir</file>
   <file>qml/io/FileView.qml</file>
+  <file>qml/control/Control.qml</file>
+  <file>qml/control/Look.qml</file>
+  <file>qml/control/Orbit.qml</file>
+  <file>qml/control/ThemeCard.qml</file>
+  <file>qml/control/Toggle.qml</file>
+  <file>qml/control/Action.qml</file>
+  <file>qml/control/Glyph.qml</file>
+  <file>qml/control/qmldir</file>
   <file>qml/splash/Splash.qml</file>
   <file>qml/splash/bg.png</file>
   <file>qml/splash/comet.png</file>

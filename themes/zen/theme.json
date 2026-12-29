@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "name": "Still",
+  "tagline": "Quiet, minimal desktop",
+  "description": "Calm and uncluttered: soft corners, gentle shadows and slightly dimmed background windows, light type in the bar, and a large, quiet clock.",
+  "author": "Astral",
+  "icon": "spa",
+  "font": "Adwaita Sans",
+  "accent": "#bfc6d6",
+  "style": "zen",
+  "lock": "zen",
+  "effect": "subtle",
+  "wallpaper": "wallhaven-n67rkq.png",
+  "mode": "dark",
+  "scheme": "neutral",
+  "contrast": 0.2,
+  "preview": "preview.jpg",
+  "order": 11
+}
