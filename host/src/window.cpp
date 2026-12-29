@@ -7,6 +7,10 @@
 #include <QQmlInfo>
 #include <QSGImageNode>
 #include <QThreadPool>
+#include <private/qquickanimatorcontroller_p.h>
+#include <private/qquickwindow_p.h>
+#include <private/qsgcontext_p.h>
+#include <private/qsgrenderloop_p.h>
 
 static void appendTo(QQmlListProperty<QObject> *p, QObject *o)
 {
@@ -30,12 +34,16 @@ static QQuickWindow *makeWindow()
     w->setFormat(f);
     w->setColor(Qt::white);
     w->setFlags(Qt::FramelessWindowHint | Qt::Tool | Qt::NoDropShadowWindowHint);
+    // The shell has dozens of windows: what isn't shown lets go of its pictures.
+    w->setPersistentGraphics(false);
+    w->setPersistentSceneGraph(false);
     return w;
 }
 
 // ── ProxyWindow ─────────────────────────────────────────────────────────────
 ProxyWindow::ProxyWindow(QObject *p) : QObject(p), m_window(makeWindow())
 {
+    s_windows << this;
     QQmlEngine::setObjectOwnership(m_window, QQmlEngine::CppOwnership);
     connect(m_window, &QWindow::widthChanged, this, &ProxyWindow::widthChanged);
     connect(m_window, &QWindow::heightChanged, this, &ProxyWindow::heightChanged);
@@ -45,13 +53,86 @@ ProxyWindow::ProxyWindow(QObject *p) : QObject(p), m_window(makeWindow())
     connect(&m_maskTimer, &QTimer::timeout, this, &ProxyWindow::updateMask);
     connect(m_window, &QWindow::widthChanged, this, [this] { m_maskTimer.start(); });
     connect(m_window, &QWindow::heightChanged, this, [this] { m_maskTimer.start(); });
+    connect(m_window, &QWindow::heightChanged, this, [](int h) { if (h <= 1 && onLetGo) onLetGo(); });
+    connect(m_window, &QWindow::visibleChanged, this, [](bool v) { if (!v && onLetGo) onLetGo(); });
+}
+// Qt's basic render loop keeps a hidden window's buffers and pictures, whatever
+// setPersistentGraphics says. And while no panel is up, the window they share
+// is a pixel in the corner that still holds all the last ones needed.
+void ProxyWindow::releaseHidden()
+{
+    for (ProxyWindow *p : std::as_const(s_windows)) {
+        if (!p->m_window->handle()) continue;
+        if (!p->m_visible && !p->m_window->isVisible()) {
+            p->giveUp();
+        } else if (p->m_visible && p->m_window->width() <= 1 && p->m_window->height() <= 1) {
+            p->m_parked = true;
+            p->giveUp();
+        }
+    }
+}
+// The native window, its buffers and all it was drawn with. Qt means a window
+// to end with that, and takes its render context and animator along. A spare
+// window, never shown, supplies the context to go on with, and an animator to
+// be taken in place of ours, which knows the animations.
+void ProxyWindow::giveUp()
+{
+    m_window->destroy();
+    auto *d = QQuickWindowPrivate::get(m_window);
+    QSGRenderLoop *loop = d->windowManager;
+    if (!d->rhi || !loop) return; // never drawn
+    d->cleanupNodesOnShutdown();
+    {
+        QQuickWindow spare;
+        auto *s = QQuickWindowPrivate::get(&spare);
+        d->animationController.swap(s->animationController);
+        loop->windowDestroyed(m_window);
+        d->animationController.swap(s->animationController);
+        d->context = s->context;
+        s->context->disconnect(&spare);
+        loop->removeWindow(&spare);
+        s->windowManager = nullptr; // it has nothing left to clean up, as when the program ends
+    }
+    connect(d->context, &QSGRenderContext::initialized, m_window, &QQuickWindow::sceneGraphInitialized, Qt::DirectConnection);
+    connect(d->context, &QSGRenderContext::invalidated, m_window, &QQuickWindow::sceneGraphInvalidated, Qt::DirectConnection);
+    connect(d->context, SIGNAL(invalidated()), m_window, SLOT(cleanupSceneGraph()), Qt::DirectConnection);
+    platform::leaveSharedGraphics(m_window);
+    m_released = true;
+}
+void ProxyWindow::map()
+{
+    if (m_released) {
+        platform::useSharedGraphics(m_window, m_parked);
+        m_released = false;
+    }
+    m_window->create();
+    mapped();
+    updateMask();
+    // One that was there all along doesn't take the keyboard by growing.
+    if (m_parked) m_window->setProperty("_q_showWithoutActivating", true);
+    m_window->show();
+    if (m_parked) {
+        m_window->setProperty("_q_showWithoutActivating", QVariant());
+        m_parked = false;
+        claimKeys();
+    }
+}
+// A field that takes the keyboard while its window isn't the active one
+// (Hyprland hands an on-demand surface the keys by itself).
+void ProxyWindow::claimKeys()
+{
+    const QQuickItem *i = m_window->activeFocusItem();
+    if (wantsKeys() && m_window->isVisible() && i && i != m_window->contentItem() && i->flags().testFlag(QQuickItem::ItemAcceptsInputMethod))
+        platform::focusSurface(m_window);
 }
 ProxyWindow::~ProxyWindow()
 {
+    s_windows.removeAll(this);
     platform::forgetSurface(m_window);
     m_window->disconnect(this);
     m_window->hide();
     m_window->deleteLater();
+    if (onLetGo) onLetGo();
 }
 QQmlListProperty<QObject> ProxyWindow::data() { return contentList(this, m_window); }
 ShellScreen *ProxyWindow::screen() const { return m_screen ? m_screen.data() : ShellScreen::of(QGuiApplication::primaryScreen()); }
@@ -82,6 +163,7 @@ void ProxyWindow::setVisible(bool v)
     if (v == m_visible)
         return;
     m_visible = v;
+    m_parked = false;
     if (m_ready)
         apply();
     emit visibleChanged();
@@ -117,10 +199,12 @@ void ProxyWindow::apply()
 {
     if (m_visible && !m_window->isVisible()) {
         place();
-        m_window->create();
-        mapped();
-        updateMask();
-        m_window->show();
+        if (m_window->width() <= 1 && m_window->height() <= 1) {
+            order(); // its place among the others
+            m_parked = true;
+        } else {
+            map();
+        }
         emit windowConnected();
     } else if (!m_visible && m_window->isVisible()) {
         m_window->hide();
@@ -132,13 +216,7 @@ QList<PanelWindow *> PanelWindow::s_all;
 PanelWindow::PanelWindow(QObject *p) : ProxyWindow(p)
 {
     s_all << this;
-    // A field that takes the keyboard while its window isn't the active one
-    // (Hyprland hands an on-demand surface the keys by itself).
-    connect(m_window, &QQuickWindow::activeFocusItemChanged, this, [this] {
-        if (focus == wlrkeyboardfocus::OnDemand && m_window->isVisible() && m_window->activeFocusItem()
-            && m_window->activeFocusItem() != m_window->contentItem() && m_window->activeFocusItem()->flags().testFlag(QQuickItem::ItemAcceptsInputMethod))
-            platform::focusSurface(m_window);
-    });
+    connect(m_window, &QQuickWindow::activeFocusItemChanged, this, &PanelWindow::claimKeys);
 }
 PanelWindow::~PanelWindow()
 {
@@ -225,6 +303,8 @@ void PanelWindow::place()
         m_window->setScreen(screen()->screen);
     if (m_window->geometry() != r)
         m_window->setGeometry(r);
+    if (m_parked && r.width() > 1 && r.height() > 1)
+        map();
 }
 // Hyprland stacks a layer's surfaces in the order they came to be. While the
 // shell starts, that's the order it makes them in, whichever is shown first.
@@ -232,9 +312,9 @@ quint64 ProxyWindow::order()
 {
     static quint64 later = 1000000;
     static const QDeadlineTimer starting(15000);
-    const quint64 o = !m_shown && !starting.hasExpired() ? m_made : ++later;
+    if (!m_parked) m_serial = !m_shown && !starting.hasExpired() ? m_made : ++later;
     m_shown = true;
-    return o;
+    return m_serial;
 }
 void PanelWindow::mapped()
 {
@@ -323,6 +403,7 @@ void PopupWindow::mapped() { platform::setupSurface(m_window, platform::Overlay,
 // ── Session lock ────────────────────────────────────────────────────────────
 LockSurface::LockSurface(QObject *p) : QObject(p), m_window(makeWindow())
 {
+    platform::useSharedGraphics(m_window, true);
     m_window->setColor(Qt::black);
     connect(m_window, &QWindow::visibleChanged, this, &LockSurface::visibleChanged);
     connect(m_window, &QWindow::widthChanged, this, &LockSurface::sizeChanged);
@@ -394,6 +475,7 @@ void ScreencopyView::setSource(QObject *s)
     m_source = s;
     if (!m_image.isNull()) {
         m_image = QImage();
+        m_size = QSize();
         m_dirty = true;
         emit hasContentChanged();
         update();
@@ -410,7 +492,7 @@ void ScreencopyView::setLive(bool l)
     if (l && m_source) m_timer.start(); else m_timer.stop();
     emit liveChanged();
 }
-void ScreencopyView::setConstraint(const QSizeF &s) { m_constraint = s; emit constraintSizeChanged(); took(m_image); }
+void ScreencopyView::setConstraint(const QSizeF &s) { m_constraint = s; emit constraintSizeChanged(); took(m_image, m_size); }
 void ScreencopyView::itemChange(ItemChange c, const ItemChangeData &d)
 {
     if (c == ItemVisibleHasChanged) {
@@ -432,24 +514,30 @@ void ScreencopyView::captureFrame()
     if (!hwnd && screen.isEmpty())
         return;
     m_busy = true;
+    // A thumbnail needs no picture of the whole window: twice what it shows is plenty.
+    const QSizeF shown = mapRectToScene({0, 0, width(), height()}).size().expandedTo(size()) * 2 * (window() ? window()->effectiveDevicePixelRatio() : 1);
     QPointer<ScreencopyView> self(this);
-    QThreadPool::globalInstance()->start([self, hwnd, screen] {
-        const QImage i = hwnd ? platform::grabWindow(hwnd) : platform::grabScreen(screen);
-        QMetaObject::invokeMethod(qApp, [self, i] { if (self) { self->m_busy = false; self->took(i); } });
+    QThreadPool::globalInstance()->start([self, hwnd, screen, shown] {
+        QImage i = hwnd ? platform::grabWindow(hwnd) : platform::grabScreen(screen);
+        const QSize real = i.size();
+        if (!shown.isEmpty() && shown.width() < real.width() && shown.height() < real.height())
+            i = i.scaled(shown.toSize(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        QMetaObject::invokeMethod(qApp, [self, i, real] { if (self) { self->m_busy = false; self->took(i, real); } });
     });
 }
-void ScreencopyView::took(const QImage &i)
+void ScreencopyView::took(const QImage &i, const QSize &real)
 {
     if (i.isNull())
         return;
-    const bool first = m_image.isNull(), size = i.size() != m_image.size();
+    const bool first = m_image.isNull(), size = real != m_size;
     m_image = i;
+    m_size = real;
     m_dirty = true;
     if (!m_constraint.isEmpty()) {
-        const QSizeF s = QSizeF(i.size()).scaled(m_constraint, Qt::KeepAspectRatio);
+        const QSizeF s = QSizeF(real).scaled(m_constraint, Qt::KeepAspectRatio);
         setImplicitSize(s.width(), s.height());
     } else {
-        setImplicitSize(i.width(), i.height());
+        setImplicitSize(real.width(), real.height());
     }
     if (size) emit sourceSizeChanged();
     if (first) emit hasContentChanged();

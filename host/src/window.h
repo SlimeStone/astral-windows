@@ -1,6 +1,7 @@
 #pragma once
 // Shell surfaces: PanelWindow and PopupWindow, the layer shell's attached
 // properties, the session lock, and pictures of screens and windows.
+#include <functional>
 #include "core.h"
 #include <QQuickWindow>
 
@@ -32,6 +33,8 @@ class ProxyWindow : public QObject, public QQmlParserStatus {
 public:
     explicit ProxyWindow(QObject *p = nullptr);
     ~ProxyWindow() override;
+    static void releaseHidden(); // gives up all that unseen windows are drawn with
+    static inline std::function<void()> onLetGo; // a window went, or shrank to nothing as the panels' does
     QQuickWindow *window() const { return m_window; }
     QQuickItem *contentItem() const { return m_window->contentItem(); }
     bool isVisible() const { return m_visible; }
@@ -60,10 +63,18 @@ signals:
 protected:
     virtual void place() {}
     virtual void mapped() {}
+    virtual bool wantsKeys() const { return false; }
     quint64 order();
+    static inline QList<ProxyWindow *> s_windows;
     static inline quint64 s_made = 0;
     const quint64 m_made = ++s_made;
     bool m_shown = false;
+    bool m_parked = false;   // shown, but as small as a pixel: there's no window until it grows
+    bool m_released = true; // needs a graphics device before it's shown again
+    quint64 m_serial = 0;
+    void giveUp();
+    void map();
+    void claimKeys();
     void apply();
     void updateMask();
     QQuickWindow *m_window;
@@ -107,6 +118,7 @@ signals:
 protected:
     void place() override;
     void mapped() override;
+    bool wantsKeys() const override { return focus == wlrkeyboardfocus::OnDemand; }
 private:
     QRect target() const;
     int zoneNow(Qt::Edge *edge) const;
@@ -243,7 +255,7 @@ public:
     void setLive(bool l);
     void setConstraint(const QSizeF &s);
     bool hasContent() const { return !m_image.isNull(); }
-    QSize sourceSize() const { return m_image.size(); }
+    QSize sourceSize() const { return m_size; }
     Q_INVOKABLE void captureFrame();
 signals:
     void stopped(); void captureSourceChanged(); void paintCursorsChanged(); void liveChanged(); void hasContentChanged(); void sourceSizeChanged(); void constraintSizeChanged();
@@ -251,9 +263,10 @@ protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
     void itemChange(ItemChange c, const ItemChangeData &d) override;
 private:
-    void took(const QImage &i);
+    void took(const QImage &i, const QSize &real);
     QPointer<QObject> m_source;
     QImage m_image;
+    QSize m_size; // the source's; the picture may be smaller
     QTimer m_timer;
     QSizeF m_constraint;
     bool m_cursor = false, m_live = false, m_busy = false, m_dirty = false;

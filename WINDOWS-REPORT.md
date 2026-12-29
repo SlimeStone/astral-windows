@@ -2,7 +2,7 @@
 
 ## Where it stands, 29 December 2026
 
-Version 1.0 is released. It has run on real Windows 11 only as a trial copy; **a complete
+Version 1.0 is released; 1.1, which needs far less memory, is ready to be. Both have run on real Windows 11 only as a trial copy; **a complete
 install on a real account is still to be done.** The newest round comes first below.
 
 | Part | State |
@@ -10,11 +10,11 @@ install on a real account is still to be done.** The newest round comes first be
 | The desktop | works; the six bugs of the first round are fixed |
 | Hiding Windows' interface, and giving it back | works; 0 of 68 settings differ afterwards |
 | Astral Control and the themes | work |
+| Memory | about 235 MB, down from 1,130 (1.0) |
 | `AstralSetup.exe` | works up to and around the step that changes Windows, which ran only in a throwaway profile |
 
 **Still open:**
 
-- Memory use is high, about 1.3 GB.
 - A few launcher icons are blank at first.
 - What the first round lists under "Smaller", except the minimise animation.
 
@@ -27,6 +27,32 @@ install on a real account is still to be done.** The newest round comes first be
 - screen recording, brightness, Bluetooth pairing, touchpad swipes, Files operations
 - removing a theme, dropping one on the window, *Astral Control* by keyboard alone
 - the VS Code theme and folder icons
+
+## Fifth round, 29 December 2026: memory
+
+Version 1.0 and 1.1 run one after the other as trial copies on the same PC (integrated
+graphics, whose memory is ordinary RAM). The figures are the main process's own memory.
+
+| | 1.0 | 1.1 |
+|---|---|---|
+| Idle | 1,123 to 1,134 MB | 229 to 235 MB |
+| After opening and closing 14 panels once | 1,773 MB | 316 MB |
+| Again | not measured | 328 MB |
+| Threads, idle | 581 | 83 |
+| In RAM and not shared, all of Astral's processes | about 925 MB | about 165 MB |
+| Typical gap between frames, launcher and themes opening | 33 ms | 33 ms |
+
+With a panel open it needs more for as long as it's open: 450 to 750 MB when last measured.
+
+| Checked | Result |
+|---|---|
+| The bar, five panels, the window overview twice, the launcher by keyboard, against screen captures | passed |
+| Text and icons against 1.0's | passed; filled icons are now drawn without cracks |
+| Changing the desktop theme, the lock screen's preview, Astral Control, Files | passed |
+| The graphics driver restarting (simulated) | passed; the shell comes back by itself within seconds |
+
+Not tested: the real lock screen, a real driver restart, more than one monitor, video
+wallpapers, use over hours, and 1.1 installed on a real account.
 
 ## Fourth round, 29 December 2026: the installer, AstralSetup.exe
 

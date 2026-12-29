@@ -82,3 +82,14 @@ The wallpapers and fonts are inside the file, so the README's word on licences g
 **Trying a build without installing it:** `ASTRAL_HOME` points it at a copy of `home/`, `ASTRAL_DRY_RUN` keeps the power buttons from working, `ASTRAL_KEEP_TASKBAR` leaves Windows' interface alone and `ASTRAL_KEEP_LOOK` its colours, pointer and wallpaper.
 
 `host/` also builds as a Linux program, with the Windows parts stubbed, which is the quick way to work on the QML side.
+
+## Memory
+
+What keeps it low, all in `host/src`:
+
+- **One graphics device** for the windows that are always there and one, for as long as it's needed, for panels (`graphics_win.cpp`). Qt gives every window its own. All windows draw on the main thread.
+- **Windows nobody sees have nothing behind them** (`ProxyWindow::releaseHidden` in `window.cpp`). That uses Qt's private headers, so check it when moving to another Qt version.
+- **FreeType draws the text** (`main.cpp`). DirectWrite copies a font for every weight and size. FreeType knows the Nerd Fonts by their short names, which `loadFonts` takes care of.
+- **A clean-up** a few seconds after a panel closes (`keepSmall` in `main.cpp`), and Windows' segment heap (`astral.manifest`).
+
+`QSG_RENDER_LOOP=threaded` goes back to Qt's own way for comparison. `ASTRAL_LOSE_DEVICE=1` pretends, 20 seconds in, that the graphics driver restarted.

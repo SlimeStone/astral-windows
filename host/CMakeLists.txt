@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(astral VERSION 1.0 LANGUAGES C CXX)
+project(astral VERSION 1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Sql Network)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui GuiPrivate Qml Quick QuickPrivate QuickControls2 Svg Sql Network)
 
 set(LUA_SRC third_party/lua/src)
 file(GLOB LUA_LIB ${LUA_SRC}/l*.c)
@@ -21,18 +21,18 @@ set_target_properties(lua54 PROPERTIES AUTOMOC OFF)
 set(SRC src/main.cpp src/core.cpp src/io.cpp src/icons.cpp src/paths.cpp src/window.cpp src/wm.cpp src/wm_lua.cpp
         src/services.cpp src/splash.cpp src/files.cpp src/control.cpp src/platform.h astral.qrc)
 if(WIN32)
-  list(APPEND SRC src/platform_win.cpp src/audio_win.cpp src/winrt_win.cpp src/tray_win.cpp src/session_win.cpp src/look_win.cpp src/wm_win.cpp src/astral.rc)
+  list(APPEND SRC src/platform_win.cpp src/audio_win.cpp src/winrt_win.cpp src/tray_win.cpp src/session_win.cpp src/look_win.cpp src/wm_win.cpp src/graphics_win.cpp src/astral.rc)
 else()
   list(APPEND SRC src/platform_stub.cpp src/wm_stub.cpp)
 endif()
 add_executable(astral WIN32 ${SRC})
-target_link_libraries(astral PRIVATE lua54 Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Sql Qt6::Network)
+target_link_libraries(astral PRIVATE lua54 Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::QuickPrivate Qt6::QuickControls2 Qt6::Svg Qt6::Sql Qt6::Network)
 
 if(WIN32)
   set(CPPWINRT_INCLUDE "" CACHE PATH "Folder with winrt/*.h (C++/WinRT)")
   target_include_directories(astral PRIVATE ${CPPWINRT_INCLUDE})
   target_compile_definitions(astral PRIVATE UNICODE _UNICODE NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A00000B)
-  target_link_libraries(astral PRIVATE dwmapi user32 gdi32 shell32 ole32 oleaut32 uuid propsys advapi32 powrprof
+  target_link_libraries(astral PRIVATE d3d11 dwmapi user32 gdi32 shell32 ole32 oleaut32 uuid propsys advapi32 powrprof
     wtsapi32 setupapi bthprops ksuser winmm runtimeobject shlwapi comctl32 netapi32 version hid wbemuuid iphlpapi ws2_32)
 
   # The stand-ins for the commands the shell runs (nmcli, cava, qs…): one

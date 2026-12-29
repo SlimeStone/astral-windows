@@ -11,6 +11,7 @@
 #include <QVariantMap>
 #include <QWindow>
 
+class QQuickWindow;
 #ifdef Q_OS_WIN
 struct HWND__;
 #endif
@@ -25,6 +26,12 @@ void setInputRegion(QWindow *w, const QRegion *region); // device independent; n
 void focusSurface(QWindow *w);
 void forgetSurface(QWindow *w);
 void raiseLock(QWindow *w);
+
+// One graphics device for all the shell's windows, before the first is made.
+void shareGraphics();
+void useSharedGraphics(QQuickWindow *w, bool panel = false);
+void leaveSharedGraphics(QObject *w); // it was drawn with, but no longer is
+void trimGraphics(); // gives freed graphics memory back to Windows
 
 // Pictures
 QImage grabScreen(const QRect &nativeRect);

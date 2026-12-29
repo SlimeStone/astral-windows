@@ -1,8 +1,9 @@
 #include <windows.h>
 1 ICON "astral.ico"
+1 RT_MANIFEST "astral.manifest"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -10,7 +11,7 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Astral desktop"
       VALUE "ProductName", "Astral"
-      VALUE "FileVersion", "1.0"
+      VALUE "FileVersion", "1.1"
     END
   END
   BLOCK "VarFileInfo"

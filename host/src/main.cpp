@@ -35,6 +35,10 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QPalette>
+#include <memory>
+#include <QPixmapCache>
+#include <private/qquickpixmap_p.h>
+#include <QTimer>
 #include <QQmlApplicationEngine>
 #include <QQmlAbstractUrlInterceptor>
 #include <QQuickStyle>
@@ -322,21 +326,55 @@ static void loadFonts()
     // Installed per user as well; loading them here too means the shell looks
     // right before the first sign-out.
     QDirIterator it(paths::dataDir() + "/fonts", {"*.ttf", "*.otf", "*.ttc"}, QDir::Files, QDirIterator::Subdirectories);
+    // FreeType knows the Nerd Fonts by their short names only: "JetBrainsMono NF".
+    const auto known = [](const QString &family) {
+        const QString shorter = QString(family).replace(" Nerd Font", " NF");
+        return QFontDatabase::hasFamily(shorter) ? shorter : family;
+    };
+    QSet<QString> families;
     while (it.hasNext())
-        QFontDatabase::addApplicationFont(it.next());
+        for (const QString &family : QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(it.next()))) families << family;
+    for (const QString &family : std::as_const(families))
+        if (family.endsWith(" NF")) QFont::insertSubstitution(QString(family).replace(" NF", " Nerd Font"), family);
     // What fontconfig answers for the families that aren't there, "monospace" first.
     QFile aliases(paths::dataDir() + "/fonts/aliases.json");
     if (aliases.open(QIODevice::ReadOnly)) {
         const QJsonObject o = QJsonDocument::fromJson(aliases.readAll()).object();
         for (auto i = o.begin(); i != o.end(); ++i)
-            QFont::insertSubstitution(i.key(), i.value().toString());
+            QFont::insertSubstitution(i.key(), known(i.value().toString()));
     }
     // The Linux desktop's defaults (gsettings: Adwaita Sans 10.5pt at 96 dpi).
     QFont f("Adwaita Sans");
     f.setPixelSize(14);
     f.setHintingPreference(QFont::PreferNoHinting);
     QGuiApplication::setFont(f);
-    QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Common, "JetBrainsMono Nerd Font");
+    QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Common, known("JetBrainsMono Nerd Font"));
+}
+
+// What starting up and closed panels leave behind goes back to Windows, once
+// things have been quiet for a moment.
+static void keepSmall(QQmlEngine &engine, QObject *parent)
+{
+    auto *quiet = new QTimer(parent);
+    quiet->setSingleShot(true);
+    QObject::connect(quiet, &QTimer::timeout, &engine, [&engine, quiet, again = std::make_shared<bool>(true)] {
+        // Twice: a panel's code can go only once the panel has.
+        if (*again) quiet->start(8000);
+        *again = !*again;
+        engine.collectGarbage();
+        engine.trimComponentCache();
+        QPixmapCache::clear();
+        ProxyWindow::releaseHidden();
+        QQuickPixmap::purgeCache();
+        platform::trimGraphics();
+#ifdef Q_OS_WIN
+        HANDLE heaps[256];
+        const DWORD n = GetProcessHeaps(256, heaps);
+        for (DWORD i = 0; i < qMin<DWORD>(n, 256); ++i) HeapCompact(heaps[i], 0);
+#endif
+    });
+    quiet->start(8000);
+    ProxyWindow::onLetGo = [quiet] { quiet->start(4000); };
 }
 
 int main(int argc, char **argv)
@@ -378,11 +416,21 @@ int main(int argc, char **argv)
     if (api == "opengl") QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     else if (api == "software") QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
     else if (api == "vulkan") QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
-    // Qt keeps a copy of every image and a scene graph per window; the shell
-    // has dozens of windows, so let go of what isn't shown.
+    // By default every window draws on a thread and a graphics device of its
+    // own, and the shell has dozens. One of each does for all of them.
+    const bool oneDevice = root.isEmpty() && splashKind.isEmpty() && !manager && !controls && (api.isEmpty() || api == "d3d11") && !qEnvironmentVariableIsSet("QSG_RENDER_LOOP");
+    if (oneDevice) qputenv("QSG_RENDER_LOOP", "basic");
+    // Small pictures share a texture in each window, by default as large as the
+    // window. This is plenty for icons.
+    if (!qEnvironmentVariableIsSet("QSG_ATLAS_WIDTH")) { qputenv("QSG_ATLAS_WIDTH", "512"); qputenv("QSG_ATLAS_HEIGHT", "512"); }
     qputenv("QML_XHR_ALLOW_FILE_READ", "1");
     qputenv("QML_XHR_ALLOW_FILE_WRITE", "1");
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+#ifdef Q_OS_WIN
+    // The desktop's fonts come to 138 MB. DirectWrite keeps a copy of a font for
+    // every weight and size it's used in; FreeType reads each once.
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "windows:fontengine=freetype");
+#endif
 
     QGuiApplication app(argc, argv);
     app.setApplicationName(lockRole ? "astral-lock" : "astral");
@@ -447,6 +495,7 @@ int main(int argc, char **argv)
 
     splash::Boot boot;
     if (shell) {
+        if (oneDevice) platform::shareGraphics();
         platform::startup();
         if (cfg["bootAnimation"].toBool(true) && platform::freshLogin())
             boot.show();
@@ -498,7 +547,10 @@ int main(int argc, char **argv)
     if (shell)
         boot.finish();
 
+    if (shell) keepSmall(engine, &app);
+
     const int code = app.exec();
+    ProxyWindow::onLetGo = nullptr;
     if (shell) {
         Wm::get()->stop();
         platform::shutdownCleanup();

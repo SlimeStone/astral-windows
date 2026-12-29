@@ -45,6 +45,10 @@ void forgetSurface(QWindow *w) { s_layers.remove(w); }
 void raiseLock(QWindow *w) { w->raise(); }
 QImage grabScreen(const QRect &r) { QImage i(r.size(), QImage::Format_RGB32); i.fill(QColor("#402020")); return i; }
 QImage grabWindow(quintptr) { return {}; }
+void shareGraphics() {}
+void useSharedGraphics(QQuickWindow *, bool) {}
+void leaveSharedGraphics(QObject *) {}
+void trimGraphics() {}
 QImage appIcon(const QString &, int) { return {}; }
 void engageLockGuard(bool) {}
 bool verifyPassword(const QString &p, QString *) { return p == "test"; }
