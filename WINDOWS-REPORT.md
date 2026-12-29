@@ -1,8 +1,78 @@
 # Tests on real Windows
 
+## Where it stands, 29 December 2026
+
+Version 1.0 is released. It has run on real Windows 11 only as a trial copy; **a complete
+install on a real account is still to be done.** The newest round comes first below.
+
+| Part | State |
+|---|---|
+| The desktop | works; the six bugs of the first round are fixed |
+| Hiding Windows' interface, and giving it back | works; 0 of 68 settings differ afterwards |
+| Astral Control and the themes | work |
+| `AstralSetup.exe` | works up to and around the step that changes Windows, which ran only in a throwaway profile |
+
+**Still open:**
+
+- Memory use is high, about 1.3 GB.
+- A few launcher icons are blank at first.
+- What the first round lists under "Smaller", except the minimise animation.
+
+**Not tested in any round:**
+
+- installing and uninstalling on a real account, the administrator prompt and its part,
+  SmartScreen, the Start menu entries
+- Windows 10, more than one monitor, screen readers
+- signing out and in, the lock screen, `Super+L`
+- screen recording, brightness, Bluetooth pairing, touchpad swipes, Files operations
+- removing a theme, dropping one on the window, *Astral Control* by keyboard alone
+- the VS Code theme and folder icons
+
+## Fourth round, 29 December 2026: the installer, AstralSetup.exe
+
+Run on the same PC without installing Astral there. The window was driven with a stand-in
+payload whose `setup.py` only pretends; the real payload's `setup.py` was run on its own in a
+throwaway profile, with a pretend registry.
+
+| Checked | Result |
+|---|---|
+| Installing, updating, an update with parts that fail, a crash, cancelling while it unpacks | passed; nothing but the log is left behind after a cancel |
+| Keyboard only | passed |
+| Without a window (`--silent`) | passed |
+| A damaged or cut-short file | passed; refused before anything changes |
+| Updating while the old version is in use | passed; refused, and the old version stays whole |
+| The contents against the repository | passed; every file is the same |
+| The real `setup.py`: install, install again with `--no-autostart`, uninstall | passed; the profile and registry were as before. Left out: fonts, recolouring, folder icons, VS Code and the administrator part |
+
+Not tested: the finished installer run to the end on a real profile, the administrator prompt,
+SmartScreen, Windows 10, and screen readers.
+
+## Third round, 29 December 2026: Astral Control
+
+Run as a trial copy on the same PC, driven through Windows' accessibility interface, with
+68 Windows settings compared before and after.
+
+| Checked | Result |
+|---|---|
+| Turning on and off from the app, three times | passed; 0 of 68 settings differ afterwards |
+| Quitting the desktop some other way | passed; the app shows it |
+| A desktop that hangs (its process was frozen) | passed; after 15 s the app offers to end it, and 0 settings differ afterwards |
+| Changing themes while off | passed, 1 to 3 s |
+| Changing themes while on | passed, about 2 s, with bar, windows and Windows' accent colour |
+| A theme's folder appearing while the app runs | passed, under 1 s |
+| Themes with mistakes: broken JSON, a picture outside the folder, a newer format, an unknown style | passed; refused, with the reason |
+| Adding a zip | passed; a program planted in it was left out |
+| Keep my wallpaper, a light theme, exact colours, a small window, a second start | passed |
+| Start with Windows | passed; the registry entry appears and goes |
+
+Not tested: removing a theme, dropping one on the window, the Start menu entry, and keyboard-only use.
+
+Starting took 8 to 20 s. Once, right after the desktop's process was frozen, other programs that
+ask Windows about every window waited for it too, until it was ended.
+
 ## Second round, 29 December 2026
 
-**Not installed yet; nothing found that speaks against it.** The host was rebuilt on
+**Not installed; nothing found that spoke against it.** The host was rebuilt on
 Windows with the bugs below fixed, and Windows' own look and interface now go away while
 Astral runs. Four trial runs, about a minute each, on the same PC.
 
@@ -49,7 +119,7 @@ Tested: commit `6e4f651` and `dist/astral-windows-x64.zip`, as a trial copy with
 `ASTRAL_DRY_RUN`, `ASTRAL_KEEP_TASKBAR` and `ASTRAL_NO_TRAY` set. Three runs, the
 longest about seven minutes.
 
-## The PC
+### The PC
 
 | | |
 |---|---|
@@ -59,7 +129,7 @@ longest about seven minutes.
 | Graphics | AMD Radeon 610M (drives the screen), NVIDIA RTX 5060 Laptop |
 | Other | Windows Terminal 1.25; no VS Code; Microsoft Defender on |
 
-## Results
+### Results
 
 "Passed after fix" means with the changes on the branch `windows-fixes`.
 
@@ -91,7 +161,7 @@ longest about seven minutes.
 | Quits cleanly | Passed, two faults | windows on hidden workspaces came back; bugs 4 and 5 |
 | Installer, lock screen, sign-in, recording, clipboard keys, wallpaper change, Files operations | Not tested | needed the installed desktop |
 
-## Fixes made (branch `windows-fixes`)
+### Fixes made (branch `windows-fixes`)
 
 `home/` is generated by `tools/export.py`, so **make each of these in the Linux source
 too**, or the next export undoes them. All paths are under `home/.config/`.
@@ -108,9 +178,9 @@ too**, or the next export undoes them. All paths are under `home/.config/`.
 5. `hypr/quickshell.lua` and `quickshell/ipc-commands.json`: `networkPanel changeVisible`
    gets the argument `wifi`. Alt+Shift+N did nothing without it.
 
-## Bugs found in the C++ host (1 to 6 are fixed, see the second round)
+### Bugs found in the C++ host (1 to 6 are fixed, see the second round)
 
-### 1. Changes from background threads never reach the shell (blocks installing)
+#### 1. Changes from background threads never reach the shell (blocks installing)
 
 - **Seen:** volume, media and Bluetooth stay as they were when the shell started.
   `playerctl status` said "Playing" and `rfkill --json` listed Bluetooth as unblocked at
@@ -127,7 +197,7 @@ too**, or the next export undoes them. All paths are under `home/.config/`.
 - **Suggested fix:** call `Bus::get();` as the first line of `startup()`. An assertion that
   `Bus::get()->thread() == qApp->thread()` would catch it again.
 
-### 2. Wi-Fi and Bluetooth state unknown for the first minute
+#### 2. Wi-Fi and Bluetooth state unknown for the first minute
 
 - **Cause:** `radioLoop`, `host/src/winrt_win.cpp:252-294`, waits for
   `DeviceInformation::FindAllAsync(…AssociationEndpoint).get()` before publishing the
@@ -136,7 +206,7 @@ too**, or the next export undoes them. All paths are under `home/.config/`.
 - **Suggested fix:** publish the radio state first; look for devices with a `DeviceWatcher`
   or on a thread of its own.
 
-### 3. Notepad loses its caption buttons
+#### 3. Notepad loses its caption buttons
 
 - **Seen:** a pale strip with the title at the top of the tile, and no caption buttons.
 - **Likely cause:** `strip()`, `host/src/wm_win.cpp:460`, removes `WS_CAPTION` while the
@@ -144,25 +214,25 @@ too**, or the next export undoes them. All paths are under `home/.config/`.
 - **Suggested fix:** check again shortly after the first show, or skip programs that draw
   their own title bar. `"keepTitlebar": ["notepad"]` in settings.json may avoid it (not tested).
 
-### 4. A Windows setting is not put back
+#### 4. A Windows setting is not put back
 
 `host/src/platform_win.cpp:795` sets `SPI_SETFOREGROUNDLOCKTIMEOUT` to 0 and nothing
 restores it. It was 2147483647 before; after quitting it was still 0 in two of three
 runs. Save the old value and restore it in `shutdownCleanup()` and in the watchdog.
 
-### 5. Windows that are minimised at quit lose their state
+#### 5. Windows that are minimised at quit lose their state
 
 `release()`, `host/src/wm_win.cpp:520`, skips minimised windows. A window that was
 maximised before Astral started came back with the size of its tile instead. Use
 `SetWindowPlacement` with the original rectangle and `WPF_RESTORETOMAXIMIZED`.
 
-### 6. `nice` and `ionice` can't find the bundled tools
+#### 6. `nice` and `ionice` can't find the bundled tools
 
 `host/src/tools.cpp:574` starts the program through PATH, so `python3` is the Microsoft
 Store's placeholder, and scripts can't run by their first line. Use the same lookup as
 `resolveCommand`.
 
-### Smaller
+#### Smaller
 
 - Memory use, see above. Windows logged astral.exe twice as a possible memory leak
   (`RADAR_PRE_LEAK_64`). No growth was seen in 40 s idle; longer was not measured.
@@ -178,59 +248,13 @@ Store's placeholder, and scripts can't run by their first line. Use the same loo
 - From the code only: if Astral crashes, the watchdog doesn't turn the minimise animation
   back on (`wm_win.cpp:261-266`).
 
-### Unexplained
+#### Unexplained
 
 In one series of simulated keys, Super+1 and Super+3 were ignored, and expose and a
 taskbar jump list were open. Alt+Tab opens expose, so Alt may have been held at the
 keyboard at that moment. 14 of 14 presses worked afterwards.
 
-## Installer: what uninstalling leaves
+### Installer: what uninstalling leaves
 
 Read from the code, not run. Known folders keep a read-only attribute, a slideshow or
 Spotlight background doesn't come back as one, and the VS Code icon extension stays.
-
-## Third round: Astral Control
-
-Run as a trial copy on the same PC, driven through Windows' accessibility interface, with
-68 Windows settings compared before and after.
-
-| Checked | Result |
-|---|---|
-| Turning on and off from the app, three times | passed; 0 of 68 settings differ afterwards |
-| Quitting the desktop some other way | passed; the app shows it |
-| A desktop that hangs (its process was frozen) | passed; after 15 s the app offers to end it, and 0 settings differ afterwards |
-| Changing themes while off | passed, 1 to 3 s |
-| Changing themes while on | passed, about 2 s, with bar, windows and Windows' accent colour |
-| A theme's folder appearing while the app runs | passed, under 1 s |
-| Themes with mistakes: broken JSON, a picture outside the folder, a newer format, an unknown style | passed; refused, with the reason |
-| Adding a zip | passed; a program planted in it was left out |
-| Keep my wallpaper, a light theme, exact colours, a small window, a second start | passed |
-| Start with Windows | passed; the registry entry appears and goes |
-
-Not tested: removing a theme, dropping one on the window, the Start menu entry, and keyboard-only use.
-
-Starting took 8 to 20 s. Once, right after the desktop's process was frozen, other programs that
-ask Windows about every window waited for it too, until it was ended.
-
-## Fourth round: the installer, AstralSetup.exe
-
-Run on the same PC without installing Astral there. The window was driven with a stand-in
-payload whose `setup.py` only pretends; the real payload's `setup.py` was run on its own in a
-throwaway profile, with a pretend registry.
-
-| Checked | Result |
-|---|---|
-| Installing, updating, an update with parts that fail, a crash, cancelling while it unpacks | passed; nothing but the log is left behind after a cancel |
-| Keyboard only | passed |
-| Without a window (`--silent`) | passed |
-| A damaged or cut-short file | passed; refused before anything changes |
-| Updating while the old version is in use | passed; refused, and the old version stays whole |
-| The contents against the repository | passed; every file is the same |
-| The real `setup.py`: install, install again with `--no-autostart`, uninstall | passed; the profile and registry were as before. Left out: fonts, recolouring, folder icons, VS Code and the administrator part |
-
-Not tested: the finished installer run to the end on a real profile, the administrator prompt,
-SmartScreen, Windows 10, and screen readers.
-
-## Next
-
-Install, and check what the second round lists as not tested.

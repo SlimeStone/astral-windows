@@ -1,4 +1,6 @@
-# The theme, part by part
+# The desktop, part by part
+
+This describes the *Astral* theme, the one it starts with. To make a theme of your own, see [themes.md](themes.md).
 
 Taken from the Linux desktop as it was on 29 December 2026. "Same" means the same file runs on Windows, unmodified. Otherwise the right-hand column says what replaces it.
 
@@ -54,7 +56,7 @@ Taken from the Linux desktop as it was on 29 December 2026. "Same" means the sam
 
 All are the same files. What they ask of the system (`nmcli`, `wpctl`, `playerctl`, `hyprctl`, `brightnessctl`, `wl-copy`, `cava` and so on) is answered by one program that speaks to Windows instead.
 
-The other themes come along too (Abyss, Art Deco, Cathedral, Neon Noir, Zen and the rest), in the theme picker.
+The other 16 themes come along too (Abyss, Art Deco, Cathedral, Neon Noir, Zen and the rest). The theme picker changes the style; *Astral Control*, which only exists on Windows, changes style, colours, wallpaper and lock screen together.
 
 ## Movement
 
@@ -76,6 +78,7 @@ Three layouts, turned through with `Super+L`: scrolling (columns 90% wide), dwin
 
 | Part | Linux | Windows |
 |---|---|---|
+| Astral Control | none | turns the desktop on and off, and has the themes (`host/src/control.cpp`, `host/qml/control/`) |
 | Files | Nautilus with its own stylesheet: nebula behind, glowing folders | *Files*, a program of its own drawn to match, with tabs, search, list and grid, trash and thumbnails |
 | Icons | Astral-Icons over candy-icons | the same drawings in the shell and in Files; Explorer gets the folder and drive icons |
 | Pointer | Astral-Comet | the same images as a Windows scheme, animated, while Astral runs |

@@ -13,26 +13,55 @@ These pictures are the Windows program, running under Wine.
 
 No Windows app can load this desktop, so this repository contains one that can. `astral.exe` runs the **same QML files** as Quickshell does on Linux and the **same `hyprland.lua`**, and tiles Windows' own windows by Hyprland's rules. It isn't a lookalike drawn again by hand. [docs/theme.md](docs/theme.md) lists every part and what does its job on Windows.
 
-> **Run on real Windows 11 as a trial, not yet installed there.** The desktop itself works; the installer has only been run under Wine. [What was tested](#tested-and-not-tested).
+> **[Download Astral 1.0](https://github.com/SlimeStone/astral-windows/releases/latest)**: one file, `AstralSetup.exe`. The desktop, Astral Control and the installer's parts were tested on real Windows 11, but a complete install on a real account hasn't been done yet. [What was tested](#tested-and-not-tested).
 
 ## Install
 
-You need 64-bit Windows 10 (2004 or later) or 11, and about 1 GB free.
+You need 64-bit Windows 10 (2004 or later) or 11, and about 1.2 GB free while it installs. Some 350 MB of that stays in use.
 
-**With the installer:** download **`AstralSetup.exe`** from the repository's *Releases* and open it. If SmartScreen stops it: More info → Run anyway; the programs aren't signed. Pick what you want, press Install, then turn Astral on in *Astral Control*. It doesn't start with Windows unless you say so. To update, run a newer one; your settings are kept.
+1. Download **`AstralSetup.exe`** from the [latest release](https://github.com/SlimeStone/astral-windows/releases/latest). While this repository is private, you have to be signed in to GitHub.
+2. Open it. If SmartScreen stops it: More info → Run anyway. The programs aren't signed.
+3. Pick what you want and press **Install**.
+4. Turn Astral on in *Astral Control*, which the last page opens.
 
 ![The installer](docs/setup.jpg)
 
-**Or from the repository's files:**
+| Choice | |
+|---|---|
+| Start with Windows | off, unless you turn it on |
+| Folder icons | Astral's icons in Windows' own Explorer |
+| Super+L, drive icons, sign-in picture | Windows asks for an administrator once. Say no there and only this part is left out |
+| Theme VS Code | only offered if you have it |
 
-1. On Windows: **Code → Download ZIP**, or `git clone`.
+You can cancel until it has finished unpacking; nothing has changed by then.
+
+**To get Windows back at any moment: `Super+M`.** `Super` is the Windows key. Explorer, the taskbar and your own Windows look return until you turn Astral on again in *Astral Control*, or sign in again if it starts with Windows.
+
+**To update**, run a newer `AstralSetup.exe`. If Astral is on, it closes first. Settings you changed are kept.
+
+### From the repository's files
+
+`install.cmd` does the same without a window of its own, and turns the desktop on at once and whenever you sign in.
+
+1. **Code → Download ZIP**, or `git clone`.
 2. If you downloaded the ZIP: right-click it → Properties → **Unblock**. Then extract all of it.
-3. Double-click **`install.cmd`**. If SmartScreen stops it: More info → Run anyway. The programs aren't signed.
-4. Windows asks once for an administrator. That part covers Super+L, drive and folder icons, and the sign-in picture. Say no and only that part is left out.
+3. Double-click **`install.cmd`**.
 
-This way the desktop starts at once, and from then on whenever you sign in.
+### Options
 
-**To get Windows back at any moment: `Super+M`.** Explorer, the taskbar and your own Windows look return until you turn it on again in *Astral Control* or sign in again.
+Both take these on the command line:
+
+| | |
+|---|---|
+| `--scale 1.6` | size of everything; the default keeps the Linux proportions (1.6 at 2560×1600) |
+| `--no-admin` | never ask for an administrator |
+| `--no-vscode` | leave VS Code alone |
+| `--no-explorer` | leave Explorer's icons alone |
+| `--no-autostart` | don't start when you sign in; how `AstralSetup.exe` does it anyway on a first install |
+| `--reset` | overwrite settings you changed since the last install |
+| `--no-start` | only `install.cmd`: don't turn the desktop on yet |
+| `--autostart` | only `AstralSetup.exe`: start when you sign in |
+| `--silent` | only `AstralSetup.exe`: install without a window. Windows still asks for an administrator, unless you add `--no-admin` |
 
 ## Astral Control
 
@@ -42,7 +71,7 @@ This way the desktop starts at once, and from then on whenever you sign in.
 
 - **The star** turns Astral on, and gives Windows back. If the desktop ever hangs, it offers to end it and puts Windows right.
 - **Themes**: 17 come with it, each with its own bar, windows, clock, widgets, lock screen, colours and wallpaper. They change over while the desktop runs, and can be picked while it's off too. *Keep my wallpaper* colours them from yours.
-- **More themes** are folders: drop one, or a zip of it, on the window, and it's there. [docs/themes.md](docs/themes.md) shows how to make one.
+- **More themes** are folders: drop one, or a zip of it, on the window, and it's there. Those you added can be removed again. [docs/themes.md](docs/themes.md) shows how to make one.
 - Whether Astral starts with Windows, hides the taskbar and restyles Windows is set there as well.
 
 ## Windows' own look, while Astral runs
@@ -65,22 +94,6 @@ What you had is written to `.cache\astral\windows.json` before the first change.
 ```
 
 When you sign out with Astral set to start again, the colours stay, so the next sign-in doesn't begin in the old ones.
-
-Options, after `install.cmd`:
-
-| | |
-|---|---|
-| `--scale 1.6` | size of everything; the default keeps the Linux proportions (1.6 at 2560×1600) |
-| `--no-admin` | never ask for an administrator |
-| `--no-vscode` | leave VS Code alone |
-| `--no-explorer` | leave Explorer's icons alone |
-| `--no-autostart` | don't start when you sign in |
-| `--reset` | overwrite settings you changed since the last install |
-| `--no-start` | don't start the desktop yet |
-
-`AstralSetup.exe` takes the same ones, except `--no-start`, which it always does. `--autostart` starts Astral at sign-in, and `--silent` installs without a window.
-
-To update, download again and run `install.cmd` again. Settings you changed are kept.
 
 ## Uninstall
 
@@ -118,6 +131,7 @@ Your files sit where they do on Linux, under `C:\Users\you\.config`, and take ef
   "bootAnimation": true,
   "hideWindowsUi": true,
   "windowsTheme": true,
+  "keepWallpaper": false,
   "hideTitlebars": true,
   "windowOpacity": true,
   "screenEffect": true,
@@ -128,9 +142,19 @@ Your files sit where they do on Linux, under `C:\Users\you\.config`, and take ef
 }
 ```
 
-`hideWindowsUi: false` keeps the taskbar and Windows' panels, and `windowsTheme: false` keeps Windows' own colours, pointer and wallpaper; both count from the next start. `keepTitlebar` and `floatPrograms` take program names without `.exe`; `ignoreWindows` takes window class names. `renderer` can also be `opengl`, `vulkan` or `software`, if the graphics misbehave. Set `"corners": "windows"` for Windows' own rounding, which is cheaper to draw.
+`hideWindowsUi: false` keeps the taskbar and Windows' panels, and `windowsTheme: false` keeps Windows' own colours, pointer and wallpaper; both count from the next start. `keepWallpaper: true` lets themes take their colours from your wallpaper instead of bringing their own. *Astral Control* has switches for these three. `keepTitlebar` and `floatPrograms` take program names without `.exe`; `ignoreWindows` takes window class names. `renderer` can also be `opengl`, `vulkan` or `software`, if the graphics misbehave. Set `"corners": "windows"` for Windows' own rounding, which is cheaper to draw.
 
-Logs: `C:\Users\you\.cache\astral\`.
+## If something goes wrong
+
+| | |
+|---|---|
+| The desktop hangs | open *Astral Control*; after 15 seconds it offers to end Astral and puts Windows right |
+| The taskbar or your colours don't come back | the `--restore-windows` command [above](#windows-own-look-while-astral-runs) |
+| Setup says something still uses the installed version | sign out of Windows and back in, then run it again |
+| Setup says the file is damaged | download it again |
+| The graphics misbehave | try another `renderer`, see [Settings](#settings) |
+
+Logs are in `C:\Users\you\.cache\astral\`; the installer's is `%TEMP%\AstralSetup.log`.
 
 ## What can't be the same
 
@@ -148,19 +172,26 @@ Windows doesn't allow these to be replaced, so they differ:
 
 ## Tested, and not tested
 
-Tested with the Windows programs under Wine: installing, upgrading while running and uninstalling, with the registry and files compared before and after; the boot dial, desktop, control panel, launcher, power menu, lock screen and shutdown screens; tiling and keys; changing the wallpaper with live recolouring; clipboard, screenshots and the audio visualiser. The pointer matches the Linux one pixel for pixel. Files differs from the themed Nautilus by 1.2 of 255 levels on average.
+**Under Wine:** installing with `install.cmd`, upgrading while running and uninstalling, with the registry and files compared before and after; the boot dial, desktop, control panel, launcher, power menu, lock screen and shutdown screens; tiling and keys; changing the wallpaper with live recolouring; clipboard, screenshots and the audio visualiser. The pointer matches the Linux one pixel for pixel. Files differs from the themed Nautilus by 1.2 of 255 levels on average.
 
-Tested on real Windows 11, as a trial copy: the desktop, panels, tiling, keys, transparency, volume, Wi-Fi and Bluetooth state, the music widget, hiding Windows' interface, putting the look on, and getting all of it back after `Super+M` and after a crash. [WINDOWS-REPORT.md](WINDOWS-REPORT.md) has the details.
+**On real Windows 11, as a trial copy:** the desktop, panels, tiling, keys, transparency, volume, Wi-Fi and Bluetooth state, the music widget, hiding Windows' interface, putting the look on, and getting all of it back after `Super+M` and after a crash. *Astral Control* the same way: on and off, a desktop that hangs, changing themes on and off, adding themes, and themes with mistakes in them.
 
-Astral Control was tested the same way: on and off, a desktop that hangs, changing themes on and off, adding themes, and themes with mistakes in them.
+**The installer, on real Windows 11 without installing Astral:** its window with a stand-in for the part that changes Windows, by mouse messages and by keyboard; damaged files, cancelling, and an old version in use. What it installs from was compared with this repository, and installed and uninstalled in a throwaway profile with a pretend registry.
 
-**Not tested on real Windows:** installing and uninstalling, signing out and in, the lock screen and unlocking with your real password, screen recording, pairing Bluetooth devices, changing the brightness, touchpad swipes, and Files' copying.
+**Not tested on real Windows:** a complete install and uninstall on a real account, the administrator part, Windows 10, signing out and in, the lock screen and unlocking with your real password, screen recording, pairing Bluetooth devices, changing the brightness, touchpad swipes, more than one monitor, and Files' copying.
 
-So for the first run, save your work, and remember `Super+M`. If something fails, the logs above say why.
+So for the first run, save your work, and remember `Super+M`. [WINDOWS-REPORT.md](WINDOWS-REPORT.md) has the details.
 
-## Building
+## Documentation
 
-The built programs are in `dist/`, so there's no need to. [docs/building.md](docs/building.md) explains how.
+| | |
+|---|---|
+| [docs/themes.md](docs/themes.md) | making a theme for *Astral Control* |
+| [docs/theme.md](docs/theme.md) | every part of the desktop, and what does its job on Windows |
+| [docs/building.md](docs/building.md) | building the programs and the installer, and making a release |
+| [WINDOWS-REPORT.md](WINDOWS-REPORT.md) | the tests on real Windows, round by round |
+
+The built programs are in `dist/`, so there's no need to build anything to use them.
 
 ## Credits
 

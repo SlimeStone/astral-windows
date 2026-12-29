@@ -7,8 +7,9 @@ host/      the program: Quickshell's modules, Hyprland's tiling, Files, the spla
 overlay/   scripts that had to be different on Windows
 home/      what goes into the user's folder (made by tools/export.py)
 system/    pointers, icons, VS Code extension, sign-in picture (made by tools/export.py)
-tools/     export, packaging, and setup.py, which install.cmd runs
-dist/      the built programs
+themes/    the themes Astral Control offers (themes.md)
+tools/     export, packaging, and setup.py, which both installers run
+dist/      the built programs, and AstralSetup.exe once you've made it (not in git)
 ```
 
 **After changing the theme on Linux**
@@ -18,6 +19,15 @@ python3 tools/export.py                    # everything, or: shell windows state
 ```
 
 It copies the live desktop into `home/` and `system/`, leaves notes, history and keys out, and stops if anything private is left. Fixed-weight fonts need `fonttools`.
+
+**The programs `host/` makes**
+
+| | |
+|---|---|
+| `astral.exe` | the desktop. The installer links it as `files.exe` and `astral-control.exe` too, and it acts by its name |
+| `astral-tool.exe` | the commands the shell runs (`nmcli`, `cava`, `qs`…), linked under each name |
+| `astral-setup.exe` | the installer's window, empty until `tools/installer.py` fills it |
+| `lua.exe`, `luac.exe` | for the scripts |
 
 **After changing `host/`**
 
@@ -54,6 +64,20 @@ python tools/installer.py --build build/win
 ```
 
 This joins `astral-setup.exe` (`host/src/installer.cpp`), the zip, `home/`, `system/` and `themes/` into `dist/AstralSetup.exe`. Run it after `repack.py`. The file is about 175 MB, over GitHub's limit for a repository, so it goes in a release instead. Whatever signs it has to sign `astral-setup.exe` before this step: the installer looks for its contents at the very end of the file.
+
+It opens with whatever is in it, so to try the window without changing the PC, give it a zip with a harmless `setup.py` (`--zip`) and another place for its files:
+
+```powershell
+$env:LOCALAPPDATA = "C:\somewhere\empty"; .\AstralSetup.exe
+```
+
+**A release**
+
+1. Raise the version in `host/CMakeLists.txt`, `host/src/astral.rc`, `host/src/installer.rc` and `host/src/installer.manifest`.
+2. Build, then run `repack.py`, then `installer.py`. The last prints the file's SHA-256.
+3. Commit and push, and make a GitHub release on that commit with `AstralSetup.exe` attached and the SHA-256 in its notes. GitHub shows its own SHA-256 beside the file; they have to match.
+
+The wallpapers and fonts are inside the file, so the README's word on licences goes for releases too: check them before anyone else gets it.
 
 **Trying a build without installing it:** `ASTRAL_HOME` points it at a copy of `home/`, `ASTRAL_DRY_RUN` keeps the power buttons from working, `ASTRAL_KEEP_TASKBAR` leaves Windows' interface alone and `ASTRAL_KEEP_LOOK` its colours, pointer and wallpaper.
 

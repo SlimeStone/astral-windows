@@ -6,7 +6,7 @@ A theme for Astral Control is a folder with a `theme.json` in it. Put the folder
 C:\Users\you\.config\astral\themes\
 ```
 
-and it appears in the app within a second, without a restart. **Themes folder** in the app opens that place; **Add a theme** takes a zip of the folder, and so does dropping the folder or the zip on the window.
+and it appears in the app within a second, without a restart. **Themes folder** in the app opens that place; **Add a theme** takes a zip of the folder, and so does dropping the folder or the zip on the window. A theme you added has a bin button beside it, which moves it to the Recycle Bin; the bundled ones stay.
 
 ## The smallest one
 
@@ -50,6 +50,10 @@ Styles: `cosmos` `cyberpunk` `abyss` `gothic` `artdeco` `sekiro` `hud` `xianxia`
 
 The folder's name is the theme's id: small letters, digits, `-` and `_`.
 
+## Sharing it
+
+Zip the folder, with `theme.json` and its pictures, and send that. Whoever gets it uses **Add a theme**. Make sure you may pass the wallpaper on.
+
 ## When it doesn't work
 
 The app shows a theme it can't read with a warning sign; click it for the reason. The same is in `.cache\astral\control.log`.
@@ -58,7 +62,7 @@ A theme is data. Nothing in it is run, pictures outside its folder are refused, 
 
 ## Bundling one with Astral
 
-Put the folder in `themes/` in this repository; the installer copies it. To draw its `preview.jpg` as the shell itself would, with Astral installed and turned off:
+Put the folder in `themes/` in this repository; both installers copy it, `AstralSetup.exe` from the next time it's [made](building.md). To draw its `preview.jpg` as the shell itself would, with Astral installed and turned off:
 
 ```
 python tools/previews.py themes/aurora
