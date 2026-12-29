@@ -13,7 +13,7 @@ These pictures are the Windows program, running under Wine.
 
 No Windows app can load this desktop, so this repository contains one that can. `astral.exe` runs the **same QML files** as Quickshell does on Linux and the **same `hyprland.lua`**, and tiles Windows' own windows by Hyprland's rules. It isn't a lookalike drawn again by hand. [docs/theme.md](docs/theme.md) lists every part and what does its job on Windows.
 
-> **[Download Astral 1.0](https://github.com/SlimeStone/astral-windows/releases/latest)**: one file, `AstralSetup.exe`. The desktop, Astral Control and the installer's parts were tested on real Windows 11, but a complete install on a real account hasn't been done yet. [What was tested](#tested-and-not-tested).
+> **[Download Astral 1.1](https://github.com/SlimeStone/astral-windows/releases/latest)**: one file, `AstralSetup.exe`. The desktop, Astral Control and the installer's parts were tested on real Windows 11, but a complete install on a real account hasn't been done yet. [What was tested](#tested-and-not-tested).
 
 ## Install
 

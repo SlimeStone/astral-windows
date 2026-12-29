@@ -2,7 +2,7 @@
 
 ## Where it stands, 29 December 2026
 
-Version 1.0 is released; 1.1, which needs far less memory, is ready to be. Both have run on real Windows 11 only as a trial copy; **a complete
+Version 1.1 is released, which needs far less memory than 1.0. Both have run on real Windows 11 only as a trial copy; **a complete
 install on a real account is still to be done.** The newest round comes first below.
 
 | Part | State |
