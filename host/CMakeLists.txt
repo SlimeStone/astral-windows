@@ -42,6 +42,14 @@ if(WIN32)
   target_link_libraries(astral-tool PRIVATE mfplat mfreadwrite mfuuid d3d11 dxgi dwmapi windowscodecs rasapi32 winmm wlanapi iphlpapi ole32 uuid user32 gdi32 shell32 advapi32 ws2_32 shlwapi)
   target_link_options(astral-tool PRIVATE -static -municode)
   set_target_properties(astral-tool PROPERTIES AUTOMOC OFF AUTORCC OFF)
+
+  # AstralSetup.exe, before tools/installer.py adds what it installs.
+  add_executable(astral-setup WIN32 src/installer.cpp src/installer.rc)
+  target_compile_definitions(astral-setup PRIVATE UNICODE _UNICODE NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A00000B)
+  target_link_libraries(astral-setup PRIVATE bcrypt comctl32 d2d1 dwmapi dwrite ole32 uuid shell32 user32 gdi32 advapi32)
+  target_link_options(astral-setup PRIVATE -static -municode)
+  set_target_properties(astral-setup PROPERTIES AUTOMOC OFF AUTORCC OFF)
+
   add_executable(lua ${LUA_SRC}/lua.c)
   target_link_libraries(lua PRIVATE lua54)
   add_executable(luac ${LUA_SRC}/luac.c)

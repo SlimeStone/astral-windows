@@ -47,6 +47,14 @@ python tools/repack.py --build build/win
 
 `repack.py` puts the new programs and the installer's scripts into the existing zip.
 
+**The installer**
+
+```powershell
+python tools/installer.py --build build/win
+```
+
+This joins `astral-setup.exe` (`host/src/installer.cpp`), the zip, `home/`, `system/` and `themes/` into `dist/AstralSetup.exe`. Run it after `repack.py`. The file is about 175 MB, over GitHub's limit for a repository, so it goes in a release instead. Whatever signs it has to sign `astral-setup.exe` before this step: the installer looks for its contents at the very end of the file.
+
 **Trying a build without installing it:** `ASTRAL_HOME` points it at a copy of `home/`, `ASTRAL_DRY_RUN` keeps the power buttons from working, `ASTRAL_KEEP_TASKBAR` leaves Windows' interface alone and `ASTRAL_KEEP_LOOK` its colours, pointer and wallpaper.
 
 `host/` also builds as a Linux program, with the Windows parts stubbed, which is the quick way to work on the QML side.

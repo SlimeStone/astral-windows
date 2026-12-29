@@ -1,6 +1,6 @@
 """Puts the Astral desktop on Windows, and takes it off again.
 
-setup.py install REPO [--scale 1.6] [--no-admin] [--no-vscode] [--no-explorer] [--reset] [--no-start]
+setup.py install REPO [--scale 1.6] [--no-admin] [--no-vscode] [--no-explorer] [--no-autostart] [--reset] [--no-start]
 setup.py uninstall
 
 Everything that is changed is written down first (%LOCALAPPDATA%\\Astral\\backup),
@@ -354,12 +354,17 @@ def refresh():
     quiet("ie4uinit.exe", "-show")
 
 
-def start_up(reg):
+def start_up(reg, auto=True):
     exe = APP / "astral.exe"
-    reg.put("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Run", "Astral", f'"{exe}"')
-    # Windows holds programs back for a while after signing in.
-    for name in ("StartupDelayInMSec", "WaitForIdleState"):
-        reg.put("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", name, 0)
+    run = r"Software\Microsoft\Windows\CurrentVersion\Run"
+    if auto:
+        reg.put("HKCU", run, "Astral", f'"{exe}"')
+        # Windows holds programs back for a while after signing in.
+        for name in ("StartupDelayInMSec", "WaitForIdleState"):
+            reg.put("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", name, 0)
+    elif reg.read("HKCU", run, "Astral"):
+        with winreg.OpenKey(HIVES["HKCU"], run, 0, winreg.KEY_SET_VALUE | winreg.KEY_WOW64_64KEY) as k:
+            winreg.DeleteValue(k, "Astral")
     apps = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Astral"
     un = f'"{APP / "python/python.exe"}" "{APP / "setup.py"}" uninstall'
     for name, v in (("DisplayName", "Astral desktop"), ("DisplayIcon", str(exe)), ("Publisher", "Astral"), ("InstallLocation", str(APP)), ("UninstallString", un), ("NoModify", 1), ("NoRepair", 1)):
@@ -369,7 +374,7 @@ def start_up(reg):
     tool("shortcut", menu / "Astral.lnk", exe, "", exe)
     tool("shortcut", menu / "Astral Files.lnk", APP / "files.exe", "", ROOT / "icons/folder.ico")
     tool("shortcut", menu / "Astral Control.lnk", APP / "astral-control.exe", "", exe)
-    say("starts when you sign in; Astral Control in the Start menu turns it on and off, and has the themes")
+    say(("starts when you sign in; " if auto else "") + "Astral Control in the Start menu turns it on and off, and has the themes")
 
 
 def shell_env():
@@ -501,7 +506,7 @@ def install(args):
     if args.scale:
         prefs["scale"] = args.scale
     mine.write_text(json.dumps(prefs, indent=2) + "\n", encoding="utf-8")
-    parts = [("fonts", lambda: fonts(reg)), ("Windows' look", lambda: windows_look(reg)), ("pointer", lambda: cursors(repo)), ("start-up", lambda: start_up(reg))]
+    parts = [("fonts", lambda: fonts(reg)), ("Windows' look", lambda: windows_look(reg)), ("pointer", lambda: cursors(repo)), ("start-up", lambda: start_up(reg, not args.no_autostart))]
     if not args.no_explorer:
         parts.append(("folder icons", lambda: explorer_icons(reg, repo)))
     if not args.no_vscode:
@@ -524,7 +529,7 @@ def install(args):
     if not args.no_start:
         # By way of Explorer, so that it runs as you even from an administrator's window.
         subprocess.Popen(["explorer.exe", str(APP / "astral.exe")])
-    print("\n  Done." + (" Without: " + ", ".join(failed) + "." if failed else "") + "\n  Astral Control turns the desktop on and off (so does Super+M, off); uninstall.cmd undoes everything.\n")
+    print("\n  Done." + (" Without: " + ", ".join(failed) + "." if failed else "") + "\n  Astral Control turns the desktop on and off (so does Super+M, off); uninstalling, in Windows Settings or with uninstall.cmd, undoes everything.\n")
     return 1 if failed else 0
 
 
@@ -621,7 +626,7 @@ def main():
     a = s.add_parser("install")
     a.add_argument("repo")
     a.add_argument("--scale", type=float, default=0, help="pixels per unit; the Linux desktop is 1.6 on 2560x1600 (default: the same proportions)")
-    for flag, text in (("--no-admin", "skip what needs an administrator"), ("--no-vscode", "leave VS Code alone"), ("--no-explorer", "leave Explorer's icons alone"), ("--reset", "overwrite settings changed since the last install"), ("--no-start", "don't start the desktop now")):
+    for flag, text in (("--no-admin", "skip what needs an administrator"), ("--no-vscode", "leave VS Code alone"), ("--no-explorer", "leave Explorer's icons alone"), ("--no-autostart", "don't start when you sign in"), ("--reset", "overwrite settings changed since the last install"), ("--no-start", "don't start the desktop now")):
         a.add_argument(flag, action="store_true", help=text)
     s.add_parser("uninstall")
     s.add_parser("stop")

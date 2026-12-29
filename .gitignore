@@ -1,2 +1,4 @@
 __pycache__/
 /build/
+# Goes in a GitHub release: too big for the repository
+/dist/AstralSetup.exe

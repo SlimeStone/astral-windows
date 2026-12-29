@@ -212,6 +212,25 @@ Not tested: removing a theme, dropping one on the window, the Start menu entry, 
 Starting took 8 to 20 s. Once, right after the desktop's process was frozen, other programs that
 ask Windows about every window waited for it too, until it was ended.
 
+## Fourth round: the installer, AstralSetup.exe
+
+Run on the same PC without installing Astral there. The window was driven with a stand-in
+payload whose `setup.py` only pretends; the real payload's `setup.py` was run on its own in a
+throwaway profile, with a pretend registry.
+
+| Checked | Result |
+|---|---|
+| Installing, updating, an update with parts that fail, a crash, cancelling while it unpacks | passed; nothing but the log is left behind after a cancel |
+| Keyboard only | passed |
+| Without a window (`--silent`) | passed |
+| A damaged or cut-short file | passed; refused before anything changes |
+| Updating while the old version is in use | passed; refused, and the old version stays whole |
+| The contents against the repository | passed; every file is the same |
+| The real `setup.py`: install, install again with `--no-autostart`, uninstall | passed; the profile and registry were as before. Left out: fonts, recolouring, folder icons, VS Code and the administrator part |
+
+Not tested: the finished installer run to the end on a real profile, the administrator prompt,
+SmartScreen, Windows 10, and screen readers.
+
 ## Next
 
 Install, and check what the second round lists as not tested.

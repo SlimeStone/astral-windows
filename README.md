@@ -19,12 +19,18 @@ No Windows app can load this desktop, so this repository contains one that can. 
 
 You need 64-bit Windows 10 (2004 or later) or 11, and about 1 GB free.
 
+**With the installer:** download **`AstralSetup.exe`** from the repository's *Releases* and open it. If SmartScreen stops it: More info → Run anyway; the programs aren't signed. Pick what you want, press Install, then turn Astral on in *Astral Control*. It doesn't start with Windows unless you say so. To update, run a newer one; your settings are kept.
+
+![The installer](docs/setup.jpg)
+
+**Or from the repository's files:**
+
 1. On Windows: **Code → Download ZIP**, or `git clone`.
 2. If you downloaded the ZIP: right-click it → Properties → **Unblock**. Then extract all of it.
 3. Double-click **`install.cmd`**. If SmartScreen stops it: More info → Run anyway. The programs aren't signed.
 4. Windows asks once for an administrator. That part covers Super+L, drive and folder icons, and the sign-in picture. Say no and only that part is left out.
 
-The desktop starts at once, and from then on whenever you sign in.
+This way the desktop starts at once, and from then on whenever you sign in.
 
 **To get Windows back at any moment: `Super+M`.** Explorer, the taskbar and your own Windows look return until you turn it on again in *Astral Control* or sign in again.
 
@@ -68,14 +74,17 @@ Options, after `install.cmd`:
 | `--no-admin` | never ask for an administrator |
 | `--no-vscode` | leave VS Code alone |
 | `--no-explorer` | leave Explorer's icons alone |
+| `--no-autostart` | don't start when you sign in |
 | `--reset` | overwrite settings you changed since the last install |
 | `--no-start` | don't start the desktop yet |
+
+`AstralSetup.exe` takes the same ones, except `--no-start`, which it always does. `--autostart` starts Astral at sign-in, and `--silent` installs without a window.
 
 To update, download again and run `install.cmd` again. Settings you changed are kept.
 
 ## Uninstall
 
-Run `uninstall.cmd`. Before changing a registry value or replacing a file, setup saves the old one, and uninstall puts it back. Files of yours that it changed or that you edited go to `%LOCALAPPDATA%\Astral\kept`; your notes stay in `.config\quickshell`.
+In Windows Settings → Apps → *Astral desktop*, or run `uninstall.cmd`. Before changing a registry value or replacing a file, setup saves the old one, and uninstall puts it back. Files of yours that it changed or that you edited go to `%LOCALAPPDATA%\Astral\kept`; your notes stay in `.config\quickshell`.
 
 ## Keys
 
